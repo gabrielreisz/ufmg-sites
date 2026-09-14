@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revisão FCD — Inferência Estatística</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1d2638; --ink:#e8edf6; --muted:#9aa7bd;
+    --brand:#4f8cff; --brand2:#7c5cff; --ok:#27c093; --bad:#ff5d6c; --warn:#ffb454;
+    --line:#27324a; --chip:#222c42;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#0c1119,#0f1420);color:var(--ink);line-height:1.6}
+  header{padding:28px 20px 18px;text-align:center;border-bottom:1px solid var(--line);
+    background:radial-gradient(800px 200px at 50% -40px,rgba(79,140,255,.18),transparent)}
+  header h1{margin:0 0 6px;font-size:1.55rem;letter-spacing:.3px}
+  header p{margin:0;color:var(--muted);font-size:.95rem}
+  nav{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;
+    padding:10px;background:rgba(15,20,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav button{background:var(--chip);color:var(--ink);border:1px solid var(--line);padding:8px 14px;
+    border-radius:999px;cursor:pointer;font-size:.9rem;transition:.15s}
+  nav button:hover{border-color:var(--brand)}
+  nav button.active{background:linear-gradient(90deg,var(--brand),var(--brand2));border-color:transparent;color:#fff;font-weight:600}
+  main{max-width:920px;margin:0 auto;padding:22px 16px 80px}
+  .view{display:none;animation:fade .25s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h2.section{font-size:1.3rem;margin:6px 0 14px;border-left:4px solid var(--brand);padding-left:10px}
+  h3{color:#cfe0ff;margin:22px 0 8px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  .muted{color:var(--muted)}
+  .pill{display:inline-block;background:var(--chip);border:1px solid var(--line);color:var(--muted);
+    font-size:.72rem;padding:3px 9px;border-radius:999px;margin-right:6px;letter-spacing:.3px}
+  .topic-filter{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+  .topic-filter button{font-size:.78rem;padding:5px 11px;border-radius:999px;background:var(--chip);
+    border:1px solid var(--line);color:var(--muted);cursor:pointer}
+  .topic-filter button.on{background:var(--brand);color:#fff;border-color:transparent}
+  .q{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+  .q .num{color:var(--brand);font-weight:700}
+  .q .stem{font-weight:600;margin:4px 0 12px}
+  .opt{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);
+    color:var(--ink);padding:11px 14px;border-radius:10px;margin:7px 0;cursor:pointer;transition:.12s;font-size:.95rem}
+  .opt:hover{border-color:var(--brand)}
+  .opt .lk{display:inline-block;width:22px;font-weight:700;color:var(--muted)}
+  .opt.correct{background:rgba(39,192,147,.16);border-color:var(--ok)}
+  .opt.wrong{background:rgba(255,93,108,.14);border-color:var(--bad)}
+  .opt.dim{opacity:.55}
+  .explain{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px;display:none}
+  .explain.show{display:block}
+  .explain .tag{font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.5px}
+  .explain .ok{color:var(--ok)} .explain .tip{color:var(--warn)}
+  .tipbox{background:rgba(255,180,84,.08);border:1px solid rgba(255,180,84,.3);border-radius:10px;padding:10px 12px;margin-top:10px}
+  .reveal-btn{margin-top:10px;background:transparent;border:1px solid var(--line);color:var(--muted);
+    padding:6px 12px;border-radius:8px;cursor:pointer;font-size:.82rem}
+  .scorebar{position:sticky;top:54px;z-index:15;background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:10px 14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .scorebar b{color:var(--brand)}
+  .btn{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;border:none;
+    padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:600;font-size:.85rem}
+  .btn.ghost{background:var(--chip);border:1px solid var(--line);color:var(--ink)}
+  .formula{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+    margin:10px 0;font-family:"Cambria Math","Georgia",serif;font-size:1.05rem;overflow-x:auto}
+  .vars{margin:8px 0 0;padding-left:0;list-style:none}
+  .vars li{padding:4px 0;border-bottom:1px solid var(--line)}
+  .vars li:last-child{border:none}
+  .vars code{background:var(--chip);padding:1px 7px;border-radius:6px;color:#cfe0ff;font-size:.95em}
+  table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.9rem}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+  th{background:var(--chip);color:#cfe0ff}
+  .step{display:flex;gap:12px;margin:10px 0}
+  .step .n{flex:0 0 30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand2));
+    color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem}
+  .step .b{flex:1}
+  .glossary input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--ink);font-size:.95rem;margin-bottom:8px}
+  .gitem{border-bottom:1px solid var(--line);padding:10px 2px}
+  .gitem b{color:#cfe0ff}
+  .flash{perspective:1200px;margin:14px 0}
+  .flash-inner{position:relative;min-height:160px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+  .flash.flipped .flash-inner{transform:rotateY(180deg)}
+  .flash-face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);
+    border-radius:14px;padding:22px;display:flex;align-items:center;justify-content:center;text-align:center}
+  .flash-front{background:var(--panel2)}
+  .flash-back{background:linear-gradient(135deg,#1a2540,#221a40);transform:rotateY(180deg)}
+  .flash-face .lbl{position:absolute;top:10px;left:14px;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .flash-controls{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:10px}
+  .callout{border-left:4px solid var(--warn);background:rgba(255,180,84,.07);padding:10px 14px;border-radius:8px;margin:12px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  a{color:var(--brand)}
+  .small{font-size:.85rem}
+  details{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0}
+  details summary{cursor:pointer;font-weight:600;color:#cfe0ff}
+</style>
+</head>
+<body>
+<header>
+  <h1>Revisão FCD — Inferência Estatística</h1>
+  <p>Prova conceitual (tópicos 14–21) · sem código · foco em entender quando usar cada fórmula</p>
+</header>
+
+<nav id="nav">
+  <button data-v="inicio" class="active">🧠 Como pensar</button>
+  <button data-v="resumo">📚 Resumo</button>
+  <button data-v="questoes">📝 Questões</button>
+  <button data-v="guia">🪜 Passo a passo</button>
+  <button data-v="formulas">∑ Fórmulas</button>
+  <button data-v="glossario">📖 Glossário</button>
+  <button data-v="flash">🃏 Flashcards</button>
+</nav>
+
+<main>
+
+<!-- ===================== INÍCIO ===================== -->
+<section class="view active" id="inicio">
+  <h2 class="section">Como pensar na prova</h2>
+  <div class="card">
+    <p>A prova é <b>conceitual</b>: o professor entrega o formulário, então você <b>não precisa decorar fórmulas</b>. O que importa é saber <b>quando usar cada uma</b> e <b>o que cada variável significa</b>. Quase tudo cai como múltipla escolha no estilo da lista.</p>
+    <p class="muted small">Use esta página assim: leia "Como pensar", treine em "Questões", consulte "Passo a passo" e "Fórmulas" quando travar, e revise no fim com os "Flashcards".</p>
+  </div>
+
+  <h3>O mapa mental da estatística inferencial</h3>
+  <div class="card">
+    <p>Tudo gira em torno de uma ideia: <b>temos uma amostra e queremos dizer algo sobre a população (ou sobre um parâmetro), sabendo que a amostra tem incerteza.</b></p>
+    <div class="step"><div class="n">1</div><div class="b"><b>População × Amostra.</b> O <b>parâmetro</b> (µ, σ, proporção real) é fixo e desconhecido. A <b>estatística</b> (X̄, S, proporção amostral) muda de amostra para amostra. Inferência = usar a estatística para estimar o parâmetro.</div></div>
+    <div class="step"><div class="n">2</div><div class="b"><b>Distribuição de probabilidade × distribuição empírica.</b> A teórica descreve a probabilidade de cada valor; a empírica é o que você observa nos dados. Quanto mais você repete o experimento, mais a empírica se aproxima da teórica (Lei dos Grandes Números).</div></div>
+    <div class="step"><div class="n">3</div><div class="b"><b>Variabilidade da estatística.</b> Como X̄ muda a cada amostra, ela tem sua própria distribuição (a "distribuição amostral"). O <b>TCL</b> diz que essa distribuição é aproximadamente normal, e seu desvio padrão é o <b>erro padrão = σ/√n</b>.</div></div>
+    <div class="step"><div class="n">4</div><div class="b"><b>Quantificar incerteza.</b> Use <b>intervalos de confiança</b> (TCL ou bootstrap) para dar uma faixa plausível ao parâmetro, e <b>testes de hipóteses</b> para decidir se um resultado é "raro demais" sob uma suposição.</div></div>
+    <div class="step"><div class="n">5</div><div class="b"><b>Relações entre variáveis.</b> <b>Correlação (r)</b> mede associação linear; <b>regressão</b> traça a reta que melhor prevê Y a partir de X. Nada disso prova causalidade.</div></div>
+  </div>
+
+  <h3>Como identificar o tipo de questão (gatilhos)</h3>
+  <div class="card">
+    <table>
+      <tr><th>Se a questão fala em…</th><th>Pense em…</th></tr>
+      <tr><td>"padronizar", "unidades de desvio padrão", "z"</td><td>Z-score: z = (x − µ)/σ</td></tr>
+      <tr><td>"média de muitas amostras", "aproximadamente normal"</td><td>Teorema Central do Limite</td></tr>
+      <tr><td>"desvio padrão da média amostral", "erro padrão"</td><td>σ/√n</td></tr>
+      <tr><td>"faixa plausível", "quantificar incerteza", "95%"</td><td>Intervalo de confiança</td></tr>
+      <tr><td>"reamostragem", "com reposição", "a partir da amostra"</td><td>Bootstrap</td></tr>
+      <tr><td>"raro sob H₀", "p-valor", "rejeitar"</td><td>Teste de hipóteses</td></tr>
+      <tr><td>"associação", "r entre −1 e 1", "linear"</td><td>Correlação</td></tr>
+      <tr><td>"prever Y", "reta ajustada", "minimizar erro"</td><td>Regressão linear</td></tr>
+      <tr><td>"tendência central"</td><td>média, mediana, moda</td></tr>
+      <tr><td>"dispersão"</td><td>variância, desvio padrão, amplitude</td></tr>
+    </table>
+  </div>
+
+  <div class="callout">
+    <b>Armadilhas que mais derrubam gente:</b> confundir σ (desvio da população) com σ/√n (erro padrão da média); achar que correlação = causalidade; achar que o p-valor é "a probabilidade de H₀ ser verdadeira"; achar que o bootstrap cria novos dados da população (ele reamostra a SUA amostra, com reposição).
+  </div>
+
+  <div class="card" style="text-align:center">
+    <button class="btn" onclick="go('questoes')">Começar a treinar →</button>
+  </div>
+</section>
+
+<!-- ===================== RESUMO ===================== -->
+<section class="view" id="resumo">
+  <h2 class="section">Resumo completo da matéria</h2>
+  <p class="muted small">Toda a parte de estatística inferencial (tópicos 14–21) num só lugar. Clique nos títulos para expandir/recolher.</p>
+
+  <div class="card">
+    <p><b>A grande ideia:</b> temos uma <b>amostra</b> e queremos dizer algo sobre a <b>população</b> (ou um parâmetro dela), reconhecendo que a amostra carrega <b>incerteza</b>. A estatística inferencial dá ferramentas para (1) descrever os dados, (2) medir a variabilidade das estimativas e (3) tomar decisões com confiança quantificada.</p>
+  </div>
+
+  <details open>
+    <summary>1. Probabilidade</summary>
+    <p>Probabilidade é uma medida do acaso, sempre entre <b>0</b> (impossível) e <b>1</b> (certo). A soma das probabilidades de todos os resultados possíveis é 1.</p>
+    <ul class="vars">
+      <li><b>Complementar:</b> <code>P(não A) = 1 − P(A)</code> — ótimo atalho para "pelo menos um" (= 1 − "nenhum").</li>
+      <li><b>União ("A ou B"):</b> <code>P(A ou B) = P(A) + P(B) − P(A e B)</code>.</li>
+      <li><b>Interseção com independência ("A e B"):</b> <code>P(A e B) = P(A)·P(B)</code>.</li>
+      <li><b>Mutuamente exclusivos:</b> não ocorrem juntos → P(A e B)=0, então P(A ou B)=P(A)+P(B).</li>
+      <li><b>Independentes:</b> um não altera a chance do outro. <i>Cuidado:</i> exclusivo ≠ independente.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>2. Distribuições e Amostragem</summary>
+    <p>Uma <b>variável aleatória</b> tem valores governados pelo acaso. Sua <b>distribuição de probabilidade</b> (teórica) diz a chance de cada valor. A <b>distribuição empírica</b> é o que você realmente observa nos dados.</p>
+    <ul class="vars">
+      <li><b>Lei dos Grandes Números:</b> quanto mais você repete o experimento, mais a distribuição empírica se aproxima da teórica.</li>
+      <li><b>Parâmetro</b> (µ, σ, proporção real): fixo e desconhecido, é da população.</li>
+      <li><b>Estatística</b> (X̄, S, proporção amostral): calculada da amostra, muda a cada amostra.</li>
+      <li><b>Amostra aleatória:</b> evita viés e tende a ser representativa — a incerteza não some, mas fica quantificável.</li>
+      <li>Aumentar <code>n</code> não muda a dispersão da população (σ), mas torna as estimativas mais precisas.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>3. Tendência Central e Dispersão</summary>
+    <p><b>Tendência central</b> = onde os dados se concentram. <b>Dispersão</b> = quanto se espalham.</p>
+    <table>
+      <tr><th>Centro</th><th>Característica</th></tr>
+      <tr><td>Média (X̄)</td><td>Soma/n. Sensível a outliers.</td></tr>
+      <tr><td>Mediana</td><td>Valor central. Robusta a outliers — melhor para dados assimétricos.</td></tr>
+      <tr><td>Moda</td><td>Valor mais frequente.</td></tr>
+    </table>
+    <table>
+      <tr><th>Dispersão</th><th>Característica</th></tr>
+      <tr><td>Variância (S²)</td><td>Média dos desvios ao quadrado. Unidade ao quadrado.</td></tr>
+      <tr><td>Desvio padrão (S)</td><td>√variância. Mesma unidade dos dados — mais interpretável.</td></tr>
+      <tr><td>Amplitude</td><td>Máximo − mínimo. Muito sensível a extremos.</td></tr>
+    </table>
+    <div class="tipbox"><span class="tag tip">💡</span><br> Somar uma constante a todos os dados muda o centro, mas <b>não</b> a dispersão. Multiplicar por uma constante escala a dispersão.</div>
+  </details>
+
+  <details>
+    <summary>4. Padronização e a Distribuição Normal</summary>
+    <p><b>Padronizar</b> um valor é medir a quantos desvios padrão ele está da média:</p>
+    <div class="formula">z = (x − µ) / σ</div>
+    <ul class="vars">
+      <li><b>Sinal</b> de z: positivo (acima da média) ou negativo (abaixo).</li>
+      <li><b>Módulo</b> de z: distância em desvios padrão.</li>
+      <li>Após padronizar, a variável tem <b>média 0 e desvio padrão 1</b> — mas o <b>formato não muda</b> (padronizar não "vira normal").</li>
+      <li>Serve para <b>comparar</b> valores de escalas/unidades diferentes (é adimensional).</li>
+    </ul>
+    <p>A <b>Distribuição Normal</b> é a curva simétrica em forma de sino. A normal padrão tem µ=0 e σ=1. Regra empírica <b>68–95–99,7</b>:</p>
+    <table>
+      <tr><th>Intervalo</th><th>% dos dados</th></tr>
+      <tr><td>µ ± 1σ</td><td>~68%</td></tr>
+      <tr><td>µ ± 2σ</td><td>~95%</td></tr>
+      <tr><td>µ ± 3σ</td><td>~99,7%</td></tr>
+    </table>
+    <p class="small muted">É daqui que sai o "2" usado no intervalo de confiança de 95%.</p>
+  </details>
+
+  <details>
+    <summary>5. Teorema Central do Limite (TCL)</summary>
+    <p>O TCL é sobre a <b>distribuição da média amostral</b> (não dos dados individuais):</p>
+    <ul class="vars">
+      <li>Conforme <code>n</code> cresce, a média amostral X̄ fica <b>aproximadamente normal</b>, <b>mesmo que a população não seja normal</b>.</li>
+      <li>O centro dessa distribuição é a média populacional <b>µ</b>.</li>
+      <li>A dispersão é o <b>erro padrão</b>: <code>σ/√n</code>.</li>
+      <li>Mais dados (n↑) → erro padrão↓ → a média amostral é mais precisa e mais "normal".</li>
+    </ul>
+    <div class="formula">Erro padrão da média = σ / √n</div>
+    <div class="tipbox"><span class="tag tip">⚠</span><br> Reduzir o erro pela metade exige <b>4×</b> mais dados (√4 = 2). É σ/√n, <b>não</b> σ/n. E o TCL <b>não</b> exige que os dados originais sejam normais.</div>
+  </details>
+
+  <details>
+    <summary>6. Intervalos de Confiança e Bootstrap</summary>
+    <p>Um <b>intervalo de confiança (IC)</b> dá uma faixa plausível para um parâmetro, comunicando a incerteza da estimativa. Nunca é um valor exato.</p>
+    <div class="formula">IC = estimativa ± (z) · (erro padrão)</div>
+    <div class="formula">IC₉₅%(µ) = X̄ ± 2 · (S/√n)</div>
+    <ul class="vars">
+      <li><b>Interpretação correta:</b> se repetíssemos o processo muitas vezes, ~95% dos intervalos construídos conteriam µ. (Não é "95% de chance neste intervalo", nem "95% dos dados".)</li>
+      <li><b>Mais confiança</b> (95%→99%) → intervalo <b>mais largo</b>. <b>Mais dados</b> (n↑) → intervalo <b>mais estreito</b>.</li>
+    </ul>
+    <p><b>Bootstrap</b> — estima a variabilidade de uma estatística sem voltar à população:</p>
+    <ul class="vars">
+      <li>Trate a sua amostra como se fosse a população.</li>
+      <li>Reamostre <b>com reposição</b>, mantendo o <b>mesmo n</b>.</li>
+      <li>Calcule a estatística em cada reamostra; repita milhares de vezes.</li>
+      <li>Use os percentis (ex.: 2,5% e 97,5%) dessa distribuição para montar o IC.</li>
+      <li>Funciona bem para estatísticas estáveis (<b>média, mediana</b>); mal para <b>máximos/mínimos</b>.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>7. Testes de Hipóteses</summary>
+    <p>Servem para decidir se um resultado observado é "raro demais" sob uma suposição.</p>
+    <ul class="vars">
+      <li><b>H₀ (nula):</b> nenhum efeito / acaso / status quo. É o que tentamos refutar.</li>
+      <li><b>H₁ (alternativa):</b> existe um efeito real.</li>
+      <li><b>p-valor:</b> probabilidade de observar um resultado tão (ou mais) extremo que o seu, <b>assumindo H₀ verdadeira</b>.</li>
+      <li><b>α (significância):</b> limiar escolhido antes (ex.: 0,05).</li>
+    </ul>
+    <div class="formula">Se p &lt; α → rejeita H₀ &nbsp;|&nbsp; Se p ≥ α → não rejeita H₀</div>
+    <p><b>Via simulação:</b> gere muitos resultados sob H₀, monte a distribuição do que aconteceria "por acaso", e veja quão extremo o observado é. A proporção de simulações tão ou mais extremas é o p-valor.</p>
+    <div class="tipbox"><span class="tag tip">⚠</span><br> p-valor <b>não</b> é P(H₀ ser verdadeira). p pequeno = evidência <b>contra</b> H₀. "Não rejeitar" <b>não prova</b> H₀ — só indica falta de evidência.</div>
+  </details>
+
+  <details>
+    <summary>8. Correlação</summary>
+    <p>O coeficiente <b>r</b> mede a <b>força e o sentido da associação LINEAR</b> entre duas variáveis.</p>
+    <div class="formula">r = (1/n) · Σ Xᵢ(su) · Yᵢ(su)</div>
+    <ul class="vars">
+      <li><code>r ∈ [−1, +1]</code>, adimensional (não depende de unidades).</li>
+      <li><b>Sinal:</b> + (sobem juntas) ou − (uma sobe, outra desce). <b>Módulo:</b> perto de 1 = forte; perto de 0 = fraca.</li>
+      <li><code>r ≈ 0</code> significa "sem relação <b>linear</b>" — pode existir relação não-linear (ex.: parábola).</li>
+      <li><b>Correlação não implica causalidade:</b> pode haver variável <b>confundidora</b> ou coincidência.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>9. Regressão Linear</summary>
+    <p>Ajusta a reta que melhor <b>prevê Y a partir de X</b>, minimizando a soma dos quadrados dos <b>resíduos</b> (Yᵢ − Ŷᵢ) — método dos <b>mínimos quadrados</b>.</p>
+    <div class="formula">Ŷ = b + a·X &nbsp;|&nbsp; a = r·(Sy/Sx) &nbsp;|&nbsp; b = Ȳ − a·X̄</div>
+    <ul class="vars">
+      <li><b>a</b> (inclinação): quanto Y muda por unidade de X.</li>
+      <li><b>b</b> (intercepto): valor predito de Y quando X=0.</li>
+      <li>A reta <b>sempre passa por (X̄, Ȳ)</b>.</li>
+      <li>Na forma padronizada: <code>Ŷ(su) = r·X(su)</code>. Como |r|≤1, as previsões são menos extremas → <b>regressão à média</b>.</li>
+      <li><b>Resíduo</b> = observado − predito. <b>Extrapolar</b> (prever fora da faixa de X) é arriscado.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>10. Causalidade (bônus conceitual)</summary>
+    <p>Associação observada (correlação) <b>não basta</b> para afirmar que X causa Y. Possíveis explicações alternativas:</p>
+    <ul class="vars">
+      <li><b>Confundidor:</b> uma terceira variável influencia X e Y ao mesmo tempo.</li>
+      <li><b>Causalidade reversa:</b> talvez seja Y que cause X.</li>
+      <li><b>Acaso:</b> a associação pode ser coincidência amostral.</li>
+    </ul>
+    <p>Para estabelecer causa, o padrão-ouro é o <b>experimento aleatorizado</b> (randomized controlled trial), que distribui o tratamento por sorteio e neutraliza confundidores.</p>
+  </details>
+
+  <div class="callout" style="margin-top:18px">
+    <b>Cola mental de 1 minuto antes da prova:</b> z = (x−µ)/σ · erro padrão = σ/√n · TCL = média amostral vira normal · IC = X̄ ± 2·S/√n · bootstrap = reamostra COM reposição da amostra · p-valor = P(dados extremos | H₀), p&lt;α rejeita · r ∈ [−1,1] mede linear, não causa · regressão minimiza resíduos, passa por (X̄,Ȳ).
+  </div>
+
+  <div class="card" style="text-align:center">
+    <button class="btn" onclick="go('questoes')">Treinar com as questões →</button>
+  </div>
+</section>
+
+<!-- ===================== QUESTÕES ===================== -->
+<section class="view" id="questoes">
+  <h2 class="section">Banco de questões</h2>
+  <p class="muted small">Clique numa alternativa para responder. A explicação aparece na hora. Filtre por tema abaixo.</p>
+  <div class="topic-filter" id="topicFilter"></div>
+  <div class="scorebar">
+    <span>Respondidas: <b id="answered">0</b> / <span id="total">0</span> &nbsp;·&nbsp; Acertos: <b id="hits" style="color:var(--ok)">0</b></span>
+    <span>
+      <button class="btn ghost" onclick="revealAll()">Mostrar respostas</button>
+      <button class="btn ghost" onclick="resetQuiz()">Recomeçar</button>
+    </span>
+  </div>
+  <div id="quiz"></div>
+</section>
+
+<!-- ===================== GUIA ===================== -->
+<section class="view" id="guia">
+  <h2 class="section">Guia passo a passo por tipo de questão</h2>
+  <div id="guideContainer"></div>
+</section>
+
+<!-- ===================== FÓRMULAS ===================== -->
+<section class="view" id="formulas">
+  <h2 class="section">Fórmulas do formulário — explicadas</h2>
+  <p class="muted small">As mesmas do formulário oficial (tópicos 14–21). Para cada uma: quando usar e o que cada variável significa.</p>
+  <div id="formulaContainer"></div>
+</section>
+
+<!-- ===================== GLOSSÁRIO ===================== -->
+<section class="view" id="glossario">
+  <h2 class="section">Glossário de conceitos</h2>
+  <div class="glossary">
+    <input id="glossSearch" placeholder="🔎 Buscar termo (ex: p-valor, erro padrão, viés...)" oninput="filterGloss()">
+    <div id="glossList"></div>
+  </div>
+</section>
+
+<!-- ===================== FLASHCARDS ===================== -->
+<section class="view" id="flash">
+  <h2 class="section">Flashcards — autoteste</h2>
+  <p class="muted small">Leia a pergunta, tente responder de cabeça, depois clique para virar.</p>
+  <div class="scorebar">
+    <span>Card <b id="flashIdx">1</b> / <span id="flashTotal">0</span></span>
+    <span><button class="btn ghost" onclick="shuffleFlash()">🔀 Embaralhar</button></span>
+  </div>
+  <div class="flash" id="flashCard" onclick="flipCard()">
+    <div class="flash-inner">
+      <div class="flash-face flash-front"><span class="lbl">Pergunta</span><span id="flashQ"></span></div>
+      <div class="flash-face flash-back"><span class="lbl">Resposta</span><span id="flashA"></span></div>
+    </div>
+  </div>
+  <div class="flash-controls">
+    <button class="btn ghost" onclick="prevFlash()">← Anterior</button>
+    <button class="btn" onclick="nextFlash()">Próximo →</button>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ---------------- NAV ---------------- */
+function go(v){
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.id===v));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+/* ---------------- DADOS: QUESTÕES ---------------- */
+/* resposta: índice (0=a,1=b,2=c,3=d,4=e) */
+const QUESTIONS = [
+  // ---- Distribuições e Amostragem ----
+  {t:"Distribuições", s:"A distribuição de probabilidade de uma variável aleatória X descreve:",
+   o:["Os valores observados em uma única amostra.","A frequência observada em um experimento.","A probabilidade associada a cada possível valor de X.","A média amostral.","Apenas os valores extremos de X."],
+   a:2, e:"A distribuição de probabilidade é teórica: associa a cada valor possível de X a sua probabilidade. Não depende de uma amostra concreta (isso seria a distribuição empírica).",
+   tip:"Probabilidade = teórica (o que deveria acontecer). Frequência observada = empírica (o que aconteceu nos dados)."},
+
+  {t:"Distribuições", s:"À medida que repetimos muitas vezes um experimento aleatório, a distribuição empírica tende a:",
+   o:["Se afastar da distribuição de probabilidade.","Se aproximar da distribuição de probabilidade.","Se tornar uniforme.","Se tornar normal.","Se tornar constante."],
+   a:1, e:"É a Lei dos Grandes Números: quanto mais repetições, mais a distribuição empírica (observada) converge para a distribuição de probabilidade (teórica).",
+   tip:"Não confunda com o TCL. Aqui a empírica vira a teórica; ela não 'vira normal' a menos que a teórica já seja normal."},
+
+  {t:"Distribuições", s:"Uma amostra aleatória é útil em inferência porque:",
+   o:["Garante que a amostra seja idêntica à população.","Tende a ser representativa da população, permitindo generalizar com incerteza quantificável.","Elimina a variabilidade amostral.","Aumenta o parâmetro populacional.","Torna o desvio padrão zero."],
+   a:1, e:"A aleatoriedade evita viés sistemático e faz a amostra ser, em média, representativa. A variabilidade não some — mas passa a ser previsível e quantificável.",
+   tip:"Aleatório não significa 'sem erro'; significa 'erro sem viés e quantificável'."},
+
+  {t:"Distribuições", s:"Aumentar o tamanho da amostra n, mantendo tudo o mais constante, faz com que:",
+   o:["O desvio padrão da população diminua.","O erro padrão da média (σ/√n) diminua.","A média amostral fique sempre igual à populacional.","A distribuição da população se estreite.","O p-valor aumente."],
+   a:1, e:"σ é da população e não muda com n. O que diminui é o erro padrão da MÉDIA, σ/√n, porque dividimos por √n maior. Por isso amostras maiores dão estimativas mais precisas.",
+   tip:"n grande encolhe a incerteza da estatística, não a dispersão dos dados originais."},
+
+  // ---- Tendência central e dispersão ----
+  {t:"Centro e dispersão", s:"Qual das seguintes é uma medida de tendência central?",
+   o:["Variância","Desvio padrão","Média","Amplitude","Erro padrão"],
+   a:2, e:"Tendência central = onde os dados se concentram: média, mediana e moda. Variância, desvio padrão, amplitude e erro padrão são medidas de dispersão/variabilidade.",
+   tip:"Centro → média/mediana/moda. Espalhamento → variância/desvio/amplitude."},
+
+  {t:"Centro e dispersão", s:"Qual medida de tendência central é mais resistente a outliers (valores extremos)?",
+   o:["Média","Mediana","Variância","Amplitude","Desvio padrão"],
+   a:1, e:"A mediana só depende da posição central, então valores extremos quase não a afetam. A média é puxada na direção do outlier.",
+   tip:"Distribuição assimétrica/outliers → prefira a mediana para descrever o centro."},
+
+  {t:"Centro e dispersão", s:"O desvio padrão (S) é preferido à variância (S²) para descrever dispersão porque:",
+   o:["É sempre menor.","Está na mesma unidade dos dados originais.","Ignora os outliers.","Não depende da média.","É sempre um número inteiro."],
+   a:1, e:"A variância está em unidades ao quadrado (ex: reais²), difícil de interpretar. O desvio padrão é a raiz da variância, voltando à unidade original dos dados.",
+   tip:"Desvio padrão = √variância → mesma unidade dos dados."},
+
+  {t:"Centro e dispersão", s:"Se somarmos uma constante c a todos os valores de um conjunto de dados, o desvio padrão:",
+   o:["Aumenta em c.","Diminui em c.","Permanece o mesmo.","É multiplicado por c.","Vai a zero."],
+   a:2, e:"Somar uma constante desloca todos os pontos igualmente — a média muda, mas a dispersão (distância entre os pontos) não. Já MULTIPLICAR por c multiplicaria o desvio padrão por |c|.",
+   tip:"Somar constante: muda o centro, não o espalhamento. Multiplicar: escala o espalhamento."},
+
+  // ---- Padronização / Normal ----
+  {t:"Normal & Z", s:"Padronizar um valor significa:",
+   o:["Dividi-lo pela média.","Transformá-lo em unidades de desvio padrão.","Subtrair a variância.","Torná-lo positivo.","Torná-lo inteiro."],
+   a:1, e:"Padronizar é calcular z = (x − µ)/σ: quantos desvios padrão o valor está acima (z>0) ou abaixo (z<0) da média. Vira uma escala sem unidade.",
+   tip:"z = (x − µ)/σ. z = +2 significa '2 desvios padrão acima da média'."},
+
+  {t:"Normal & Z", s:"Um valor padronizado z = −1,5 indica que o ponto está:",
+   o:["1,5 unidades acima da média.","1,5 desvios padrão abaixo da média.","1,5 vezes a média.","Na média.","Fora da distribuição."],
+   a:1, e:"O sinal negativo indica abaixo da média; o módulo (1,5) indica a distância em desvios padrão. Logo: 1,5 desvios padrão ABAIXO da média.",
+   tip:"Sinal = lado (acima/abaixo). Módulo = distância em desvios padrão."},
+
+  {t:"Normal & Z", s:"Após padronizar uma variável, a nova distribuição padronizada tem:",
+   o:["Média 1 e desvio padrão 0.","Média 0 e desvio padrão 1.","Média igual à original.","Sempre formato normal.","Variância infinita."],
+   a:1, e:"Por construção, padronizar dá média 0 e desvio padrão 1. Atenção: padronizar NÃO transforma os dados em normais — apenas reescala. A forma da distribuição é preservada.",
+   tip:"Padronizar muda escala (µ=0, σ=1), não muda o formato da distribuição."},
+
+  {t:"Normal & Z", s:"Numa distribuição aproximadamente normal, cerca de 95% dos dados estão dentro de:",
+   o:["1 desvio padrão da média.","2 desvios padrão da média.","3 desvios padrão da média.","0,5 desvio padrão da média.","Toda a amplitude."],
+   a:1, e:"Regra empírica (68–95–99,7): ~68% ficam dentro de ±1σ, ~95% dentro de ±2σ e ~99,7% dentro de ±3σ. Por isso o IC de 95% usa o fator 2.",
+   tip:"68–95–99,7 para ±1σ, ±2σ, ±3σ. O '2' do IC 95% vem daqui."},
+
+  {t:"Normal & Z", s:"A padronização é útil principalmente porque permite:",
+   o:["Eliminar a variabilidade dos dados.","Comparar valores de distribuições/escalas diferentes numa escala comum.","Transformar qualquer dado em normal.","Aumentar a média.","Calcular o p-valor diretamente."],
+   a:1, e:"Como o z é adimensional (em desvios padrão), podemos comparar, por exemplo, uma nota de prova com uma altura: cada um vira 'quantos desvios da sua própria média'.",
+   tip:"z serve para comparar coisas em escalas diferentes."},
+
+  // ---- TCL ----
+  {t:"TCL", s:"O Teorema Central do Limite afirma que:",
+   o:["Toda variável é normal.","Toda população é normal.","A média amostral tende a ser aproximadamente normal.","A amostra sempre é igual à população.","O desvio padrão tende a zero."],
+   a:2, e:"O TCL diz que a distribuição da MÉDIA amostral (não dos dados originais) se aproxima de uma normal conforme n cresce, independentemente do formato da população.",
+   tip:"O TCL é sobre a distribuição da média amostral, não sobre os dados individuais."},
+
+  {t:"TCL", s:"O desvio padrão da média amostral (erro padrão) é:",
+   o:["σ","σ²","σ/n","σ/√n","√σ"],
+   a:3, e:"O erro padrão da média é σ/√n. Note o √n no denominador: quadruplicar a amostra reduz o erro padrão pela metade (√4 = 2).",
+   tip:"σ/√n. Dividir por √n, não por n."},
+
+  {t:"TCL", s:"Uma condição importante para o TCL dar uma boa aproximação normal é:",
+   o:["A população já ser normal.","O tamanho da amostra n ser suficientemente grande.","O desvio padrão ser zero.","A média ser positiva.","Não haver variância."],
+   a:1, e:"O poder do TCL é justamente funcionar mesmo com população não-normal, DESDE QUE n seja grande o bastante. Se a população já é normal, a média é normal para qualquer n.",
+   tip:"n grande → média amostral ~normal, mesmo que os dados originais não sejam."},
+
+  {t:"TCL", s:"Pelo TCL, se aumentarmos n, a distribuição da média amostral fica:",
+   o:["Mais larga (mais incerta).","Mais estreita e mais próxima da normal.","Idêntica à população.","Uniforme.","Bimodal."],
+   a:1, e:"Erro padrão = σ/√n diminui com n, então a distribuição da média se concentra (fica mais estreita) em torno de µ e fica mais próxima da forma normal.",
+   tip:"n↑ → erro padrão↓ → média amostral mais precisa e mais 'normal'."},
+
+  {t:"TCL", s:"Qual afirmação sobre o TCL é FALSA?",
+   o:["Ele se aplica à média amostral.","A aproximação melhora com n maior.","Ele exige que os dados originais sejam normais.","O erro padrão é σ/√n.","Ele justifica usar a normal em intervalos de confiança."],
+   a:2, e:"Justamente o contrário: o TCL NÃO exige que os dados originais sejam normais. É isso que o torna tão poderoso. As outras afirmações são verdadeiras.",
+   tip:"Em questão de 'qual é FALSA', procure o exagero ('toda', 'sempre', 'exige normal')."},
+
+  // ---- Intervalos de Confiança / Bootstrap ----
+  {t:"IC & Bootstrap", s:"O principal objetivo do bootstrap é:",
+   o:["Coletar novas amostras da população.","Medir a variabilidade de uma estatística usando reamostragem.","Eliminar erros amostrais.","Encontrar o parâmetro exato.","Substituir a população."],
+   a:1, e:"O bootstrap simula 'muitas amostras' reamostrando a própria amostra que você tem, estimando assim a variabilidade da estatística sem precisar voltar à população.",
+   tip:"Bootstrap = tratar a amostra como se fosse a população e reamostrar dela."},
+
+  {t:"IC & Bootstrap", s:"No bootstrap, as novas amostras são geradas:",
+   o:["Sem reposição da população.","Com reposição da amostra original.","Sem reposição da amostra original.","Diretamente da distribuição teórica.","Apenas de novas coletas."],
+   a:1, e:"Reamostragem COM REPOSIÇÃO da amostra original, e do mesmo tamanho n. A reposição é essencial: sem ela cada reamostra seria idêntica à original.",
+   tip:"Bootstrap = com reposição, mesmo n, a partir da SUA amostra."},
+
+  {t:"IC & Bootstrap", s:"Um intervalo de confiança bootstrap serve para:",
+   o:["Determinar valores exatos.","Quantificar a incerteza da estimativa.","Encontrar outliers.","Reduzir o tamanho da amostra.","Tornar a média constante."],
+   a:1, e:"O IC dá uma faixa plausível de valores para o parâmetro, comunicando a incerteza da estimativa. Ele nunca dá um valor exato.",
+   tip:"IC = faixa de incerteza, não um número exato."},
+
+  {t:"IC & Bootstrap", s:"O bootstrap tende a funcionar melhor para:",
+   o:["Máximos e mínimos.","Estatísticas muito instáveis.","Média e mediana.","Apenas proporções.","Apenas variâncias."],
+   a:2, e:"O bootstrap é confiável para estatísticas 'estáveis/suaves' como média e mediana. Ele tende a falhar para máximos e mínimos, que dependem muito dos valores extremos da amostra.",
+   tip:"Bootstrap ruim para máx/mín (extremos); bom para média/mediana."},
+
+  {t:"IC & Bootstrap", s:"Um intervalo de confiança de 95% para µ significa, na interpretação frequentista:",
+   o:["Há 95% de chance de µ estar neste intervalo específico.","Se repetíssemos o processo muitas vezes, ~95% dos intervalos construídos conteriam µ.","95% dos dados estão no intervalo.","O parâmetro tem 95% de variância.","A amostra cobre 95% da população."],
+   a:1, e:"O parâmetro µ é fixo; o intervalo é que é aleatório. A confiança de 95% se refere ao procedimento: 95% dos intervalos assim construídos conteriam µ. Não é '95% dos dados'.",
+   tip:"Confiança é sobre o método (a longo prazo), não sobre este intervalo isolado nem sobre os dados."},
+
+  {t:"IC & Bootstrap", s:"Para um IC da média via TCL, o IC de 95% é aproximadamente:",
+   o:["X̄ ± S","X̄ ± 2·S/√n","X̄ ± S/n","X̄ ± σ²","X̄ ± n·S"],
+   a:1, e:"IC95%(µ) = X̄ ± 2·(S/√n). O centro é a estimativa (X̄) e a margem é ~2 erros padrão (o '2' vem da regra dos 95% da normal).",
+   tip:"IC = estimativa ± (z)·(erro padrão). Para 95%, z ≈ 2."},
+
+  {t:"IC & Bootstrap", s:"Mantendo a confiança fixa, aumentar o nível de confiança (ex.: de 95% para 99%) faz o intervalo ficar:",
+   o:["Mais estreito.","Mais largo.","Inalterado.","Centrado em zero.","Sem margem."],
+   a:1, e:"Para ter MAIS confiança de capturar µ, você precisa de uma rede maior: o z cresce (de ~2 para ~2,6) e o intervalo alarga. Há um trade-off entre confiança e precisão.",
+   tip:"Mais confiança → intervalo mais largo. Mais dados (n↑) → intervalo mais estreito."},
+
+  {t:"IC & Bootstrap", s:"Qual fator NÃO torna, por si só, um intervalo de confiança da média mais estreito?",
+   o:["Aumentar n.","Reduzir o nível de confiança.","Ter menor desvio padrão dos dados.","Aumentar o nível de confiança.","Coletar dados menos dispersos."],
+   a:3, e:"Aumentar a confiança ALARGA o intervalo. Os demais (n maior, confiança menor, menor dispersão) estreitam a margem 2·S/√n.",
+   tip:"Largura ∝ (z · S) / √n. Mexa em z, S ou n para mudar a largura."},
+
+  // ---- Testes de hipóteses ----
+  {t:"Testes", s:"Em um teste de hipóteses, rejeitamos H₀ quando:",
+   o:["O evento observado é considerado raro sob H₀.","O evento observado é comum sob H₀.","A média é positiva.","O p-valor é grande.","A amostra é pequena."],
+   a:0, e:"Rejeitamos a hipótese nula quando os dados observados seriam muito improváveis se H₀ fosse verdadeira (evento raro → p-valor pequeno).",
+   tip:"Raro sob H₀ → p-valor pequeno → rejeita H₀."},
+
+  {t:"Testes", s:"O p-valor mede:",
+   o:["A probabilidade de H₀ ser verdadeira.","O quão extremo é o resultado sob H₀.","O tamanho da população.","A média populacional.","O erro padrão."],
+   a:1, e:"O p-valor é a probabilidade de observar um resultado tão (ou mais) extremo que o seu, ASSUMINDO que H₀ é verdadeira. Não é a probabilidade de H₀ ser verdadeira.",
+   tip:"p-valor = P(dados tão extremos | H₀ verdadeira). NÃO é P(H₀ verdadeira)."},
+
+  {t:"Testes", s:"Um p-valor pequeno (ex.: 0,001) indica:",
+   o:["Forte evidência a favor de H₀.","Evidência contra H₀.","Que H₀ é certamente verdadeira.","Que a amostra é inválida.","Que não há conclusão possível."],
+   a:1, e:"p pequeno = os dados seriam muito improváveis sob H₀, logo são evidência CONTRA H₀. Quanto menor o p, mais surpreendente o resultado seria se H₀ fosse verdade.",
+   tip:"p pequeno → surpresa sob H₀ → evidência contra H₀."},
+
+  {t:"Testes", s:"A hipótese nula (H₀) geralmente representa:",
+   o:["O efeito que queremos provar.","A hipótese de 'nenhum efeito' / acaso / status quo.","A hipótese sempre verdadeira.","A média da amostra.","O intervalo de confiança."],
+   a:1, e:"H₀ é a posição 'padrão/cética': nada de especial acontece, a diferença observada é fruto do acaso. A hipótese alternativa (H₁) é a que afirma um efeito.",
+   tip:"H₀ = 'foi só acaso/nenhum efeito'. Testamos se os dados contradizem isso."},
+
+  {t:"Testes", s:"Comparar o p-valor a um nível de significância α (ex.: 0,05) serve para:",
+   o:["Calcular a média.","Decidir se rejeitamos H₀ (p < α → rejeita).","Medir a correlação.","Definir o tamanho da amostra.","Eliminar a variância."],
+   a:1, e:"α é o limiar de 'raridade' escolhido antes. Se p < α, o resultado é raro o bastante para rejeitar H₀; se p ≥ α, não rejeitamos.",
+   tip:"p < α → rejeita H₀. α é escolhido ANTES de ver os dados."},
+
+  {t:"Testes", s:"Não rejeitar H₀ significa:",
+   o:["Provamos que H₀ é verdadeira.","Não há evidência suficiente contra H₀.","H₁ é falsa com certeza.","A amostra foi mal coletada.","O p-valor é zero."],
+   a:1, e:"Falta de evidência não é prova de ausência. 'Não rejeitar' significa apenas que os dados são compatíveis com H₀ — não que H₀ esteja comprovada.",
+   tip:"Não rejeitar ≠ provar H₀. Só significa 'sem evidência suficiente contra'."},
+
+  {t:"Testes", s:"Numa abordagem de simulação para um teste, geramos muitos resultados sob H₀ para:",
+   o:["Mudar a hipótese nula.","Construir a distribuição do que aconteceria 'por acaso' e localizar o observado nela.","Aumentar a amostra real.","Calcular a média populacional exata.","Eliminar o p-valor."],
+   a:1, e:"Simulamos o mundo 'sob H₀' muitas vezes para ver quão extremo o resultado real é dentro do que o acaso produziria. A proporção de simulações tão ou mais extremas é o p-valor.",
+   tip:"Simulação sob H₀ → distribuição do acaso → p-valor = proporção tão extrema quanto o observado."},
+
+  // ---- Correlação ----
+  {t:"Correlação", s:"Sobre o coeficiente de correlação r, é correto afirmar:",
+   o:["r sempre está entre 0 e 1.","r mede associação linear.","r mede causalidade.","r depende das unidades.","r nunca pode ser negativo."],
+   a:1, e:"r mede a força e o sentido da associação LINEAR entre duas variáveis. Está entre −1 e +1, é adimensional (não depende de unidades) e não implica causalidade.",
+   tip:"r: linear, entre −1 e +1, sem unidade, não é causalidade."},
+
+  {t:"Correlação", s:"Um coeficiente de correlação r = −0,9 indica:",
+   o:["Associação linear positiva fraca.","Associação linear negativa forte.","Ausência de associação.","Relação causal negativa.","Erro de cálculo (r não pode ser negativo)."],
+   a:1, e:"O sinal negativo indica que, quando uma variável sobe, a outra tende a descer. O módulo 0,9 (próximo de 1) indica associação linear forte.",
+   tip:"Sinal de r = sentido. Módulo de r = força. |r| perto de 1 = forte."},
+
+  {t:"Correlação", s:"Se r ≈ 0 entre X e Y, podemos concluir que:",
+   o:["X e Y são independentes com certeza.","Não há associação LINEAR, mas pode haver relação não-linear.","Y causa X.","X e Y têm a mesma média.","O desvio padrão é zero."],
+   a:1, e:"r só capta relação linear. Pode existir relação forte porém curva (ex.: parábola) com r ≈ 0. Por isso vale olhar o gráfico de dispersão, não só o número.",
+   tip:"r ≈ 0 não significa 'sem relação', apenas 'sem relação LINEAR'."},
+
+  {t:"Correlação", s:"Por que correlação não implica causalidade?",
+   o:["Porque r é sempre pequeno.","Porque pode haver uma terceira variável (confundidora) ou coincidência explicando a associação.","Porque r ignora os dados.","Porque causalidade exige r = 1.","Porque correlação é sempre negativa."],
+   a:1, e:"Duas variáveis podem se mover juntas por causa de um fator comum (confundidor) ou por acaso, sem que uma cause a outra. Estabelecer causa exige mais (ex.: experimentos controlados).",
+   tip:"Associação ≠ causa. Pense sempre: existe uma terceira variável escondida?"},
+
+  {t:"Correlação", s:"Trocar as unidades de X (ex.: de metros para centímetros) faz com que r:",
+   o:["Aumente proporcionalmente.","Permaneça igual.","Diminua.","Mude de sinal.","Vá a zero."],
+   a:1, e:"r é calculado sobre valores padronizados, então é adimensional: mudar a escala/unidade das variáveis não altera r. Isso é uma vantagem da correlação.",
+   tip:"r não depende de unidades (usa valores em desvios padrão)."},
+
+  // ---- Regressão ----
+  {t:"Regressão", s:"Na regressão linear simples, a reta ajustada é usada para:",
+   o:["Maximizar os erros.","Minimizar a distância entre valores observados e preditos.","Encontrar a mediana.","Calcular o p-valor.","Medir dispersão."],
+   a:1, e:"A reta de mínimos quadrados é a que MINIMIZA a soma dos quadrados dos erros (resíduos), ou seja, a distância entre o Y observado e o Y predito.",
+   tip:"Regressão = reta que minimiza os erros (resíduos), não que os maximiza."},
+
+  {t:"Regressão", s:"Na reta de regressão Ŷ = b + a·X, o coeficiente angular a é dado por:",
+   o:["a = r","a = r · (Sy/Sx)","a = X̄ − Ȳ","a = Sx/Sy","a = r²"],
+   a:1, e:"A inclinação é a = r·(Sy/Sx): combina a força da associação (r) com a razão das dispersões. O intercepto é b = Ȳ − a·X̄.",
+   tip:"a = r·(Sy/Sx); b = Ȳ − a·X̄. A reta sempre passa pelo ponto (X̄, Ȳ)."},
+
+  {t:"Regressão", s:"Na forma padronizada, a previsão é Ŷ(su) = r · X(su). Isso mostra que:",
+   o:["A previsão padronizada é 'puxada' em direção à média por um fator r.","A previsão é sempre igual a X.","r não influencia a previsão.","Não existe erro.","Ŷ é sempre maior que X."],
+   a:0, e:"Como |r| ≤ 1, a previsão padronizada de Y é menos extrema que X padronizado — esse é o fenômeno da 'regressão à média'. Só quando |r|=1 a previsão acompanha X totalmente.",
+   tip:"|r|≤1 → previsões são menos extremas → regressão à média."},
+
+  {t:"Regressão", s:"O resíduo em uma regressão é:",
+   o:["A inclinação da reta.","A diferença entre o valor observado Yᵢ e o valor predito Ŷᵢ.","A correlação ao quadrado.","A média de X.","O erro padrão da amostra."],
+   a:1, e:"Resíduo = Yᵢ − Ŷᵢ: o quanto a reta errou em cada ponto. A reta de mínimos quadrados minimiza a soma dos quadrados desses resíduos.",
+   tip:"Resíduo = observado − predito. A reta tenta deixar os resíduos pequenos."},
+
+  {t:"Regressão", s:"A reta de regressão de mínimos quadrados sempre passa pelo ponto:",
+   o:["(0, 0)","(X̄, Ȳ) — a média de X e a média de Y.","(máx X, máx Y)","(mediana X, mediana Y)","(0, b)"],
+   a:1, e:"Substituindo X = X̄ em Ŷ = b + a·X com b = Ȳ − a·X̄, obtemos Ŷ = Ȳ. Ou seja, a reta sempre passa pelo ponto médio (X̄, Ȳ).",
+   tip:"A reta de regressão ancorada no centro dos dados: (X̄, Ȳ)."},
+
+  {t:"Regressão", s:"Usar a reta de regressão para prever Y muito fora do intervalo observado de X é arriscado porque:",
+   o:["O r muda de sinal.","É extrapolação: a relação linear pode não valer fora dos dados observados.","A média deixa de existir.","O erro padrão vira zero.","A reta deixa de ser reta."],
+   a:1, e:"A reta foi ajustada dentro de uma faixa de X. Fora dela (extrapolação), não há garantia de que a relação continue linear, então a previsão é pouco confiável.",
+   tip:"Cuidado com extrapolação: prever fora da faixa de dados observada."},
+
+  // ---- Probabilidade ----
+  {t:"Probabilidade", s:"A probabilidade de um evento está sempre entre:",
+   o:["−1 e 1","0 e 1","0 e 100","−∞ e +∞","1 e n"],
+   a:1, e:"Probabilidades vão de 0 (impossível) a 1 (certo). Em porcentagem, de 0% a 100%. A soma das probabilidades de todos os resultados possíveis é 1.",
+   tip:"0 ≤ P ≤ 1. Soma de todas as probabilidades = 1."},
+
+  {t:"Probabilidade", s:"Para dois eventos INDEPENDENTES A e B, a probabilidade de ambos ocorrerem é:",
+   o:["P(A) + P(B)","P(A) · P(B)","P(A) − P(B)","max(P(A), P(B))","sempre 0"],
+   a:1, e:"Independência permite multiplicar: P(A e B) = P(A)·P(B). A regra da soma (com subtração da interseção) é para a UNIÃO ('A ou B'), não para a interseção.",
+   tip:"'E' com independência → multiplica. 'Ou' → soma (e desconta a interseção)."},
+
+  {t:"Probabilidade", s:"Eventos mutuamente exclusivos são aqueles que:",
+   o:["Sempre ocorrem juntos.","Não podem ocorrer ao mesmo tempo.","Têm a mesma probabilidade.","São independentes.","Têm probabilidade 1."],
+   a:1, e:"Mutuamente exclusivos = se um ocorre, o outro não pode ocorrer (interseção vazia). Para esses, P(A ou B) = P(A) + P(B), sem subtração.",
+   tip:"Mutuamente exclusivos: não acontecem juntos. Independentes: um não afeta o outro (conceitos diferentes!)."},
+
+  {t:"Probabilidade", s:"A probabilidade do complementar de A, P(não A), é:",
+   o:["1 − P(A)","P(A) − 1","1 / P(A)","P(A)²","sempre 0,5"],
+   a:0, e:"Como tudo soma 1, a chance de A NÃO ocorrer é 1 − P(A). Esse truque do complementar costuma simplificar contas ('pelo menos um' = 1 − 'nenhum').",
+   tip:"P(não A) = 1 − P(A). Útil para 'pelo menos um'."}
+];
+
+/* ---------------- RENDER QUESTÕES ---------------- */
+let state = {}; // id -> {answered, correct}
+const letters = ["a","b","c","d","e"];
+const quizEl = document.getElementById('quiz');
+let activeTopic = "Todos";
+
+function topics(){
+  return ["Todos", ...Array.from(new Set(QUESTIONS.map(q=>q.t)))];
+}
+function buildFilter(){
+  const f = document.getElementById('topicFilter');
+  f.innerHTML = topics().map(t=>`<button class="${t==='Todos'?'on':''}" data-topic="${t}">${t}</button>`).join('');
+  f.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    activeTopic=b.dataset.topic;
+    f.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    renderQuiz();
+  });
+}
+function renderQuiz(){
+  const list = QUESTIONS.map((q,i)=>({q,i})).filter(x=>activeTopic==='Todos'||x.q.t===activeTopic);
+  quizEl.innerHTML = list.map(({q,i})=>{
+    const st = state[i];
+    return `<div class="q" id="q${i}">
+      <div><span class="pill">${q.t}</span><span class="num">Q${i+1}</span></div>
+      <div class="stem">${q.s}</div>
+      <div class="opts">
+        ${q.o.map((op,j)=>`<button class="opt" onclick="answer(${i},${j})"><span class="lk">${letters[j]})</span>${op}</button>`).join('')}
+      </div>
+      <div class="explain" id="ex${i}">
+        <div><span class="tag ok">✓ Resposta: ${letters[q.a]}) </span> ${q.e}</div>
+        <div class="tipbox"><span class="tag tip">💡 Dica</span><br>${q.tip}</div>
+      </div>
+    </div>`;
+  }).join('');
+  // reaplica estados já respondidos
+  list.forEach(({i})=>{ if(state[i]) paint(i); });
+  updateScore();
+}
+function answer(i,j){
+  if(state[i]) return; // já respondida
+  state[i] = {answered:true, correct:j===QUESTIONS[i].a, chosen:j};
+  paint(i);
+  updateScore();
+}
+function paint(i){
+  const q=QUESTIONS[i], st=state[i];
+  const card=document.getElementById('q'+i);
+  if(!card) return;
+  const opts=card.querySelectorAll('.opt');
+  opts.forEach((b,j)=>{
+    b.classList.remove('correct','wrong','dim');
+    if(j===q.a) b.classList.add('correct');
+    else if(st && j===st.chosen) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+  document.getElementById('ex'+i).classList.add('show');
+}
+function updateScore(){
+  const ans=Object.values(state).filter(s=>s.answered).length;
+  const hit=Object.values(state).filter(s=>s.correct).length;
+  document.getElementById('answered').textContent=ans;
+  document.getElementById('hits').textContent=hit;
+  document.getElementById('total').textContent=QUESTIONS.length;
+}
+function revealAll(){
+  QUESTIONS.forEach((q,i)=>{ if(!state[i]) state[i]={answered:true,correct:null,chosen:-1}; paint(i); });
+  updateScore();
+}
+function resetQuiz(){ state={}; renderQuiz(); }
+
+/* ---------------- GUIA PASSO A PASSO ---------------- */
+const GUIDES = [
+  {t:"Padronização (Z-score)", when:"Quando a questão pede 'quantos desvios padrão', 'padronizar', comparar valores de escalas diferentes, ou usar a curva normal.",
+   steps:["Identifique o valor x, a média µ e o desvio padrão σ.","Calcule z = (x − µ)/σ.","Interprete: sinal = acima(+)/abaixo(−) da média; módulo = distância em desvios padrão.","Se precisar de probabilidade, use a regra 68–95–99,7 ou a tabela normal."],
+   trap:"Não confunda padronizar (reescalar) com 'virar normal'. Padronizar não muda o formato da distribuição."},
+  {t:"Teorema Central do Limite", when:"Quando se fala em média de muitas amostras, distribuição da média amostral, ou 'aproximadamente normal'.",
+   steps:["Confirme que a estatística é a MÉDIA amostral (não um dado individual).","Lembre: a média amostral é ~normal se n for grande (ou se a população já for normal).","O centro dela é µ; a dispersão é o erro padrão σ/√n.","Use isso para construir intervalos ou achar probabilidades da média."],
+   trap:"O TCL fala da média amostral, não dos dados originais. E NÃO exige população normal."},
+  {t:"Erro padrão da média", when:"Quando perguntam o 'desvio padrão da média amostral' ou como a precisão muda com n.",
+   steps:["Pegue o desvio padrão dos dados (σ ou S).","Divida por √n: erro padrão = σ/√n.","Interprete: n maior → erro padrão menor → estimativa mais precisa.","Cuidado: para reduzir o erro pela metade, é preciso 4× mais dados (√4=2)."],
+   trap:"É σ/√n, não σ/n. E σ (dispersão da população) não muda com n."},
+  {t:"Intervalo de confiança (via TCL)", when:"Quando pedem uma faixa plausível para a média populacional com certo nível de confiança.",
+   steps:["Centro = estimativa pontual X̄.","Margem = z · (S/√n). Para 95%, z ≈ 2.","IC = X̄ ± margem → [X̄ − margem ; X̄ + margem].","Interprete sobre o método: ~95% dos intervalos assim construídos conteriam µ."],
+   trap:"Mais confiança alarga o intervalo; mais dados (n↑) estreita. NÃO é '95% dos dados'."},
+  {t:"Bootstrap", when:"Quando se fala em reamostragem, 'com reposição', estimar variabilidade sem voltar à população.",
+   steps:["Trate a sua amostra como se fosse a população.","Reamostre COM REPOSIÇÃO, mantendo o mesmo tamanho n.","Calcule a estatística (ex.: média) em cada reamostra; repita muitas vezes.","Use a distribuição dessas estatísticas para medir incerteza / montar o IC (ex.: percentis 2,5% e 97,5%)."],
+   trap:"Reamostra a SUA amostra (não a população), COM reposição. Ruim para máximos/mínimos."},
+  {t:"Teste de hipóteses", when:"Quando aparece H₀/H₁, p-valor, 'rejeitar', 'evento raro', nível de significância.",
+   steps:["Defina H₀ (nenhum efeito/acaso) e H₁ (efeito).","Suponha H₀ verdadeira e calcule/simule o quão extremo o resultado observado seria.","Esse quão extremo é o p-valor.","Compare com α: se p < α, rejeite H₀; senão, não rejeite (≠ provar H₀)."],
+   trap:"p-valor = P(dados tão extremos | H₀), NÃO P(H₀ verdadeira). Não rejeitar não prova H₀."},
+  {t:"Correlação (r)", when:"Quando pedem força/sentido de associação entre duas variáveis, ou se há relação linear.",
+   steps:["Verifique o sinal de r: + (sobem juntas) ou − (uma sobe, outra desce).","Verifique o módulo: perto de 1 = forte; perto de 0 = fraca/linear inexistente.","Lembre: r ∈ [−1, 1], é adimensional e mede só relação LINEAR.","Nunca conclua causalidade a partir de r."],
+   trap:"r ≈ 0 não é 'sem relação', é 'sem relação linear'. Correlação ≠ causalidade."},
+  {t:"Regressão linear", when:"Quando pedem para prever Y a partir de X, ou falam em reta ajustada / mínimos quadrados / resíduos.",
+   steps:["A reta Ŷ = b + a·X minimiza a soma dos quadrados dos resíduos (Y − Ŷ).","Inclinação a = r·(Sy/Sx); intercepto b = Ȳ − a·X̄.","A reta passa por (X̄, Ȳ).","Use para prever DENTRO da faixa de X observada; evite extrapolar."],
+   trap:"Minimiza erros (não maximiza). |r|≤1 gera regressão à média. Cuidado com extrapolação."},
+  {t:"Tendência central e dispersão", when:"Quando perguntam que medida usar para o centro ou para o espalhamento dos dados.",
+   steps:["Centro: média (sensível a outliers), mediana (robusta), moda (mais frequente).","Dispersão: variância (unidade²), desvio padrão (unidade original), amplitude (máx−mín).","Com outliers/assimetria, prefira mediana para o centro.","Lembre: desvio padrão = √variância."],
+   trap:"Erro padrão (σ/√n) ≠ desvio padrão (σ). Um é da média amostral, o outro dos dados."}
+];
+function renderGuides(){
+  document.getElementById('guideContainer').innerHTML = GUIDES.map(g=>`
+    <div class="card">
+      <h3 style="margin-top:0">${g.t}</h3>
+      <p><span class="pill">Quando usar</span> ${g.when}</p>
+      ${g.steps.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div class="b">${s}</div></div>`).join('')}
+      <div class="tipbox"><span class="tag tip">⚠ Armadilha</span><br>${g.trap}</div>
+    </div>`).join('');
+}
+
+/* ---------------- FÓRMULAS ---------------- */
+const FORMULAS = [
+  {nome:"Unidades padronizadas (Z-score)", f:"Zᵢ = (Xᵢ − µ) / σ",
+   uso:"Para colocar um valor numa escala de desvios padrão e comparar entre distribuições diferentes.",
+   vars:[["Xᵢ","valor observado"],["µ","média da população"],["σ","desvio padrão da população"],["Zᵢ","nº de desvios padrão acima(+)/abaixo(−) da média"]]},
+  {nome:"Densidade da Normal padrão", f:"φ(z) = (1/√(2π))·e^(−z²/2)",
+   uso:"Curva em forma de sino, com média 0 e desvio 1. Base para calcular áreas/probabilidades sob a normal.",
+   vars:[["z","valor padronizado"],["φ(z)","altura da curva (densidade) em z"],["área sob φ","probabilidade"]]},
+  {nome:"Intervalo de Confiança 95% (TCL)", f:"IC₉₅%(µ) = X̄ ± 2·(S/√n)",
+   uso:"Faixa plausível para a média populacional µ com ~95% de confiança, usando a aproximação normal do TCL.",
+   vars:[["X̄","média amostral (estimativa do centro)"],["S","desvio padrão amostral"],["n","tamanho da amostra"],["S/√n","erro padrão da média"],["2","z aproximado para 95%"]]},
+  {nome:"Intervalo de Confiança γ% (geral)", f:"IC_γ%(µ) = X̄ ± Z·(S/√n)",
+   uso:"Versão geral: troque o z conforme a confiança desejada (ex.: ~1,64 p/ 90%, ~2 p/ 95%, ~2,58 p/ 99%).",
+   vars:[["Z","valor crítico da normal para a confiança γ"],["γ","nível de confiança (ex.: 0,95)"],["X̄ ± Z·S/√n","limites inferior e superior"]]},
+  {nome:"Erro padrão da média", f:"EP = σ/√n  (ou S/√n)",
+   uso:"Mede a variabilidade da MÉDIA amostral. É o 'desvio padrão' da distribuição amostral da média.",
+   vars:[["σ ou S","desvio padrão da população/amostra"],["n","tamanho da amostra"],["EP","diminui quando n aumenta"]]},
+  {nome:"Coeficiente de correlação (r)", f:"r = (1/n)·Σ Xᵢ(su)·Yᵢ(su)",
+   uso:"Mede força e sentido da associação LINEAR entre X e Y. Calculado com valores padronizados (su).",
+   vars:[["Xᵢ(su)","(Xᵢ − X̄)/Sx — X padronizado"],["Yᵢ(su)","(Yᵢ − Ȳ)/Sy — Y padronizado"],["r","entre −1 e +1; adimensional"],["n","nº de pares de observações"]]},
+  {nome:"Padronização nas variáveis", f:"Xᵢ(su) = (Xᵢ − X̄)/Sx",
+   uso:"Converte cada variável para desvios padrão antes de calcular r ou a regressão padronizada.",
+   vars:[["X̄, Ȳ","médias de X e Y"],["Sx, Sy","desvios padrão de X e Y"],["(su)","'standard units' = unidades padronizadas"]]},
+  {nome:"Distância Euclidiana / erro", f:"D(Ŷ, Y) = √(Σ (Ŷᵢ − Yᵢ)²)",
+   uso:"Mede o tamanho total do erro entre valores preditos e observados. A regressão minimiza a soma desses quadrados.",
+   vars:[["Ŷᵢ","valor predito pela reta"],["Yᵢ","valor observado"],["Ŷᵢ − Yᵢ","resíduo (erro) do ponto i"]]},
+  {nome:"Previsão padronizada", f:"Ŷᵢ(su) = r · Xᵢ(su)",
+   uso:"Prevê Y (em unidades padronizadas) a partir de X padronizado. Como |r|≤1, gera regressão à média.",
+   vars:[["r","correlação"],["Xᵢ(su)","X padronizado"],["Ŷᵢ(su)","previsão de Y padronizado"]]},
+  {nome:"Reta de regressão (geral)", f:"Ŷᵢ = b + a·Xᵢ,  a = r·(Sy/Sx),  b = Ȳ − a·X̄",
+   uso:"A reta de mínimos quadrados que prevê Y a partir de X na escala original. Passa por (X̄, Ȳ).",
+   vars:[["a","inclinação (coeficiente angular)"],["b","intercepto (coeficiente linear)"],["r","correlação"],["Sx, Sy","desvios padrão de X e Y"]]}
+];
+function renderFormulas(){
+  document.getElementById('formulaContainer').innerHTML = FORMULAS.map(f=>`
+    <div class="card">
+      <h3 style="margin-top:0">${f.nome}</h3>
+      <div class="formula">${f.f}</div>
+      <p><span class="pill">Quando usar</span> ${f.uso}</p>
+      <ul class="vars">${f.vars.map(v=>`<li><code>${v[0]}</code> — ${v[1]}</li>`).join('')}</ul>
+    </div>`).join('');
+}
+
+/* ---------------- GLOSSÁRIO ---------------- */
+const GLOSSARY = [
+  ["População","Conjunto completo de todos os elementos de interesse. Seus parâmetros (µ, σ) são fixos e geralmente desconhecidos."],
+  ["Amostra","Subconjunto da população efetivamente observado. Dela calculamos estatísticas (X̄, S)."],
+  ["Parâmetro","Valor numérico fixo da população (ex.: média µ, desvio σ, proporção real). Alvo da inferência."],
+  ["Estatística","Valor calculado a partir da amostra (ex.: X̄, S). Varia de amostra para amostra."],
+  ["Distribuição de probabilidade","Descrição teórica que associa probabilidades aos valores possíveis de uma variável aleatória."],
+  ["Distribuição empírica","Distribuição das frequências realmente observadas nos dados; aproxima-se da teórica com muitas repetições."],
+  ["Variável aleatória","Quantidade cujo valor depende do acaso de um experimento."],
+  ["Tendência central","Onde os dados se concentram: média, mediana, moda."],
+  ["Média (X̄)","Soma dos valores dividida por n. Sensível a outliers."],
+  ["Mediana","Valor central que separa os dados em duas metades. Robusta a outliers."],
+  ["Moda","Valor mais frequente."],
+  ["Dispersão","Quanto os dados se espalham: variância, desvio padrão, amplitude."],
+  ["Variância (S²)","Média dos quadrados dos desvios em relação à média. Unidade ao quadrado."],
+  ["Desvio padrão (S, σ)","Raiz quadrada da variância; mesma unidade dos dados. Mede espalhamento típico."],
+  ["Amplitude","Diferença entre o maior e o menor valor."],
+  ["Padronização (Z-score)","z = (x − µ)/σ: expressa um valor em desvios padrão a partir da média."],
+  ["Distribuição Normal","Curva simétrica em forma de sino. A normal padrão tem média 0 e desvio 1."],
+  ["Regra 68–95–99,7","Numa normal, ~68% dos dados ficam em ±1σ, ~95% em ±2σ, ~99,7% em ±3σ."],
+  ["Teorema Central do Limite (TCL)","A distribuição da média amostral tende a normal conforme n cresce, qualquer que seja a forma da população."],
+  ["Erro padrão","Desvio padrão de uma estatística. Para a média: σ/√n. Diminui com n maior."],
+  ["Distribuição amostral","Distribuição dos valores que uma estatística assume ao longo de muitas amostras."],
+  ["Intervalo de confiança (IC)","Faixa plausível para um parâmetro, com um nível de confiança associado (ex.: 95%)."],
+  ["Nível de confiança","Proporção de intervalos (a longo prazo) que conteriam o parâmetro; ex.: 95%."],
+  ["Bootstrap","Reamostragem COM reposição da própria amostra para estimar a variabilidade de uma estatística."],
+  ["Reamostragem","Gerar novas 'amostras' a partir dos dados existentes (no bootstrap, com reposição)."],
+  ["Hipótese nula (H₀)","Suposição de 'nenhum efeito' / acaso / status quo, que o teste tenta refutar."],
+  ["Hipótese alternativa (H₁)","Afirmação de que existe um efeito/diferença real."],
+  ["p-valor","Probabilidade de observar um resultado tão ou mais extremo que o seu, SE H₀ for verdadeira."],
+  ["Nível de significância (α)","Limiar escolhido (ex.: 0,05) para decidir rejeitar H₀ quando p < α."],
+  ["Rejeitar H₀","Concluir que os dados são raros demais sob H₀ (p < α) — evidência de um efeito."],
+  ["Correlação (r)","Medida da força e sentido da associação LINEAR entre duas variáveis; r ∈ [−1, 1]."],
+  ["Causalidade","Relação em que uma variável de fato provoca mudança na outra. Não decorre só de correlação."],
+  ["Variável confundidora","Terceira variável que influencia X e Y, criando associação sem causalidade direta."],
+  ["Regressão linear","Método que ajusta a reta que melhor prevê Y a partir de X, minimizando os erros quadráticos."],
+  ["Mínimos quadrados","Critério da regressão: minimizar a soma dos quadrados dos resíduos."],
+  ["Resíduo","Diferença entre o valor observado e o predito: Yᵢ − Ŷᵢ."],
+  ["Inclinação (a)","Coeficiente angular da reta: a = r·(Sy/Sx). Quanto Y muda por unidade de X."],
+  ["Intercepto (b)","Valor predito de Y quando X = 0: b = Ȳ − a·X̄."],
+  ["Regressão à média","Tendência de previsões serem menos extremas que o preditor, pois |r| ≤ 1."],
+  ["Extrapolação","Prever fora da faixa de X observada; arriscado, pois a relação pode não se manter."],
+  ["Viés","Erro sistemático que desloca as estimativas consistentemente para um lado."],
+  ["Outlier","Valor atípico, muito distante dos demais; afeta a média e a amplitude."]
+];
+function renderGloss(filter=""){
+  const f=filter.toLowerCase();
+  const list=GLOSSARY.filter(g=>g[0].toLowerCase().includes(f)||g[1].toLowerCase().includes(f));
+  document.getElementById('glossList').innerHTML = list.length?
+    list.map(g=>`<div class="gitem"><b>${g[0]}</b> — ${g[1]}</div>`).join('')
+    : `<p class="muted">Nenhum termo encontrado.</p>`;
+}
+function filterGloss(){ renderGloss(document.getElementById('glossSearch').value); }
+
+/* ---------------- FLASHCARDS ---------------- */
+let FLASH = [
+  ["O que o p-valor mede?","A probabilidade de observar um resultado tão ou mais extremo que o seu, assumindo H₀ verdadeira. NÃO é P(H₀ ser verdadeira)."],
+  ["Qual o erro padrão da média amostral?","σ/√n (divide por √n, não por n)."],
+  ["O TCL fala sobre a distribuição de quê?","Da MÉDIA amostral — que tende a normal com n grande, mesmo que a população não seja normal."],
+  ["No bootstrap, como geramos novas amostras?","Reamostrando a amostra original COM reposição, mantendo o mesmo n."],
+  ["Correlação implica causalidade?","Não. Pode haver confundidor ou coincidência. r só mede associação linear."],
+  ["O que significa z = +2?","O valor está 2 desvios padrão ACIMA da média."],
+  ["Faixa de valores de r?","Entre −1 e +1. Sinal = sentido; módulo = força da relação linear."],
+  ["O que a reta de regressão minimiza?","A soma dos quadrados dos resíduos (distância entre Y observado e Y predito)."],
+  ["Diferença entre desvio padrão e erro padrão?","Desvio padrão (σ) = dispersão dos dados. Erro padrão (σ/√n) = dispersão da média amostral."],
+  ["Medidas de tendência central?","Média, mediana e moda."],
+  ["Por que o IC de 95% usa fator 2?","Pela regra 68–95–99,7: ~95% dos dados de uma normal ficam dentro de ±2 desvios padrão."],
+  ["Aumentar a confiança (95%→99%) faz o IC ficar...","Mais largo (precisa de uma 'rede' maior para capturar o parâmetro)."],
+  ["O bootstrap funciona bem para quais estatísticas?","Estáveis como média e mediana. Ruim para máximos e mínimos."],
+  ["O que é H₀?","Hipótese nula: 'nenhum efeito' / acaso / status quo, que o teste tenta refutar."],
+  ["Quando rejeitamos H₀?","Quando o resultado é raro demais sob H₀, ou seja, p < α."],
+  ["Não rejeitar H₀ prova que H₀ é verdadeira?","Não. Significa apenas falta de evidência suficiente contra H₀."],
+  ["r ≈ 0 significa ausência de relação?","Não — significa ausência de relação LINEAR. Pode haver relação não-linear."],
+  ["Padronizar transforma os dados em normais?","Não. Só reescala (µ=0, σ=1); o formato da distribuição é preservado."],
+  ["Por onde a reta de regressão sempre passa?","Pelo ponto médio (X̄, Ȳ)."],
+  ["Inclinação da reta de regressão?","a = r·(Sy/Sx); intercepto b = Ȳ − a·X̄."],
+  ["A distribuição empírica tende a quê com muitas repetições?","À distribuição de probabilidade (teórica) — Lei dos Grandes Números."],
+  ["Qual medida de centro é robusta a outliers?","A mediana."],
+  ["Qual a interpretação correta de um IC 95%?","Se repetíssemos o processo muitas vezes, ~95% dos intervalos conteriam o parâmetro."],
+  ["O que é um resíduo?","A diferença entre o valor observado e o predito: Yᵢ − Ŷᵢ."]
+];
+let flashI=0, flashFlipped=false;
+function renderFlash(){
+  const c=FLASH[flashI];
+  document.getElementById('flashQ').textContent=c[0];
+  document.getElementById('flashA').textContent=c[1];
+  document.getElementById('flashIdx').textContent=flashI+1;
+  document.getElementById('flashTotal').textContent=FLASH.length;
+  flashFlipped=false;
+  document.getElementById('flashCard').classList.remove('flipped');
+}
+function flipCard(){ flashFlipped=!flashFlipped; document.getElementById('flashCard').classList.toggle('flipped',flashFlipped); }
+function nextFlash(){ flashI=(flashI+1)%FLASH.length; renderFlash(); }
+function prevFlash(){ flashI=(flashI-1+FLASH.length)%FLASH.length; renderFlash(); }
+function shuffleFlash(){ for(let i=FLASH.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[FLASH[i],FLASH[j]]=[FLASH[j],FLASH[i]];} flashI=0; renderFlash(); }
+
+/* ---------------- INIT ---------------- */
+buildFilter();
+renderQuiz();
+renderGuides();
+renderFormulas();
+renderGloss();
+renderFlash();
+</script>
+</body>
+</html>

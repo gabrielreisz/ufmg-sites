@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Interativo — Álgebra Linear Computacional</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1c2430; --muted:#5a6675; --line:#e3e7ec;
+    --blue:#1f4e79; --blue-bg:#e8f0fa; --green:#1f7a3d; --green-bg:#e7f6ec;
+    --red:#b3261e; --red-bg:#fdeceb; --amber:#9a6700; --amber-bg:#fdf3e2;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#15191e; --card:#1d232b; --ink:#e7ecf2; --muted:#9aa6b4; --line:#2c333c;
+      --blue:#6fa8e0; --blue-bg:#1d2a3a; --green:#7cd197; --green-bg:#16291c;
+      --red:#f0908a; --red-bg:#311816; --amber:#e8b765; --amber-bg:#2c2310; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:780px; margin:0 auto; padding:24px 18px 60px;}
+  header h1{font-size:24px; margin:0 0 4px; color:var(--blue);}
+  header p{margin:0; color:var(--muted); font-size:14px;}
+  .bar{position:sticky; top:0; z-index:5; background:var(--bg); padding:12px 0 10px; margin-top:14px;
+    border-bottom:1px solid var(--line);}
+  .progress{height:8px; background:var(--line); border-radius:99px; overflow:hidden; margin-bottom:10px;}
+  .progress > div{height:100%; width:0; background:var(--blue); transition:width .3s;}
+  .stats{display:flex; gap:10px; flex-wrap:wrap; align-items:center; font-size:14px;}
+  .pill{background:var(--card); border:1px solid var(--line); border-radius:99px; padding:5px 12px;}
+  .pill b{color:var(--blue);}
+  .filters{display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 4px;}
+  .filters button{font:inherit; font-size:13px; padding:6px 12px; border:1px solid var(--line);
+    background:var(--card); color:var(--ink); border-radius:99px; cursor:pointer;}
+  .filters button.on{background:var(--blue); color:#fff; border-color:var(--blue);}
+  .q{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 18px 16px;
+    margin:14px 0;}
+  .q.hide{display:none;}
+  .tag{display:inline-block; font-size:11px; font-weight:600; letter-spacing:.03em; text-transform:uppercase;
+    padding:3px 9px; border-radius:6px; margin-bottom:10px;}
+  .tag.mc{background:var(--blue-bg); color:var(--blue);}
+  .tag.num{background:var(--amber-bg); color:var(--amber);}
+  .tag.tf{background:var(--green-bg); color:var(--green);}
+  .stem{font-size:16px; margin:0 0 14px;}
+  .stem .idx{color:var(--muted); font-weight:600; margin-right:6px;}
+  code{background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:1px 5px; font-size:14px;}
+  .opts{display:flex; flex-direction:column; gap:8px;}
+  .opt{display:flex; gap:10px; align-items:flex-start; text-align:left; font:inherit; font-size:15px;
+    padding:10px 12px; border:1px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:10px; cursor:pointer; transition:.15s;}
+  .opt:hover:not(:disabled){border-color:var(--blue);}
+  .opt .key{flex:0 0 auto; width:22px; height:22px; border-radius:6px; background:var(--bg);
+    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600;}
+  .opt.correct{background:var(--green-bg); border-color:var(--green);}
+  .opt.wrong{background:var(--red-bg); border-color:var(--red);}
+  .opt:disabled{cursor:default;}
+  .numrow{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .numrow input{font:inherit; font-size:16px; width:140px; padding:9px 11px; border:1px solid var(--line);
+    background:var(--card); color:var(--ink); border-radius:10px;}
+  .numrow .unit{color:var(--muted); font-size:14px;}
+  .btn{font:inherit; font-size:14px; padding:9px 16px; border-radius:10px; border:1px solid var(--blue);
+    background:var(--blue); color:#fff; cursor:pointer;}
+  .btn.ghost{background:var(--card); color:var(--ink); border-color:var(--line);}
+  .tfrow{display:flex; gap:10px;}
+  .tfrow .opt{flex:1; justify-content:center; font-weight:500;}
+  .exp{margin-top:14px; border-left:3px solid var(--blue); background:var(--bg); border-radius:0 8px 8px 0;
+    padding:11px 14px; font-size:14.5px; display:none;}
+  .exp.show{display:block;}
+  .exp .res{font-weight:600; margin-bottom:6px; display:flex; align-items:center; gap:7px;}
+  .exp .res.ok{color:var(--green);} .exp .res.no{color:var(--red);}
+  .exp .vt{font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.03em;
+    margin:10px 0 4px;}
+  .exp ul{margin:0; padding-left:18px; color:var(--muted); font-size:13.5px;}
+  .exp li{margin-bottom:4px;}
+  .final{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-top:18px;
+    text-align:center; display:none;}
+  .final.show{display:block;}
+  .final .big{font-size:34px; font-weight:700; color:var(--blue);}
+  .topics{text-align:left; margin-top:12px; font-size:14px;}
+  footer{color:var(--muted); font-size:12px; text-align:center; margin-top:26px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Quiz Interativo — Álgebra Linear Computacional</h1>
+    <p>Múltipla escolha, respostas numéricas e Verdadeiro/Falso. Correção e explicação na hora. Abre offline.</p>
+  </header>
+
+  <div class="bar">
+    <div class="progress"><div id="prog"></div></div>
+    <div class="stats">
+      <span class="pill">Respondidas <b id="answered">0</b>/<span id="count">0</span></span>
+      <span class="pill">Acertos <b id="score">0</b></span>
+      <span class="pill">Aproveitamento <b id="pct">0%</b></span>
+    </div>
+    <div class="filters" id="filters">
+      <button data-f="all" class="on">Todas</button>
+      <button data-f="mc">Múltipla escolha</button>
+      <button data-f="num">Numéricas</button>
+      <button data-f="tf">Verdadeiro/Falso</button>
+      <button data-f="reset" class="ghost" style="margin-left:auto;">Recomeçar</button>
+    </div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="final" id="final">
+    <div class="big" id="finalScore">0/0</div>
+    <div id="finalMsg" style="color:var(--muted);"></div>
+    <div class="topics" id="topics"></div>
+  </div>
+
+  <footer>Feito para a Prova Especial — DCC639. Estude tentando justificar cada resposta.</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  // ---------- MÚLTIPLA ESCOLHA ----------
+  { type:'mc', topic:'Condicionamento / SVD',
+    stem:'Uma matriz A tem valores singulares σ = (6, 3, 2). Quanto vale o número de condição κ₂(A) = σ_max/σ_min?',
+    opts:['2','3','9','12'], ans:1,
+    exp:'κ₂(A) = σ_max/σ_min = 6/2 = 3. Mede o quão sensível o sistema é a erros: quanto maior, pior o condicionamento. κ₂ = 1 (matriz ortogonal) é o ideal.',
+    vars:['‖A‖₂ = σ_max = 6.','κ₂ grande ⇒ erros de entrada amplificados na solução.','κ é propriedade da matriz, não do algoritmo.'] },
+
+  { type:'mc', topic:'Posto e espaços',
+    stem:'Seja A ∈ ℝ^{5×3} com posto 3. Qual é a dimensão do espaço nulo N(A)?',
+    opts:['0','2','3','5'], ans:0,
+    exp:'Posto–nulidade: dim C(A) + dim N(A) = n (colunas) = 3. Como o posto é 3, dim N(A) = 3 − 3 = 0. Ou seja, as colunas são LI e N(A) = {0}.',
+    vars:['Com N(A) = {0}, se Ax=b tiver solução, ela é única.','dim C(A) = dim C(Aᵀ) = 3.','Como m=5 > r=3, nem todo b∈ℝ⁵ está em C(A).'] },
+
+  { type:'mc', topic:'Eckart–Young (posto baixo)',
+    stem:'A tem σ = (5, 4, 1). Qual é o erro, em norma-2, da melhor aproximação de A por uma matriz de posto 1?',
+    opts:['1','4','5','√42'], ans:1,
+    exp:'A melhor aproximação de posto 1 mantém só σ₁=5. O erro é o primeiro valor singular descartado: σ₂ = 4. (Teorema de Eckart–Young: ‖A − A_k‖₂ = σ_{k+1}.)',
+    vars:['Em Frobenius o erro seria √(4²+1²) = √17.','Melhor posto 2 teria erro σ₃ = 1.','Base da compressão de imagens e do PCA.'] },
+
+  { type:'mc', topic:'Householder',
+    stem:'Seja F = I − 2uuᵀ um refletor de Householder de ordem n (‖u‖=1). Quanto vale det(F)?',
+    opts:['1','−1','0','2'], ans:1,
+    exp:'F tem autovalores −1 (uma vez, na direção de u) e +1 (n−1 vezes). O determinante é o produto: (−1)·(1)^{n−1} = −1.',
+    vars:['F é ortogonal e simétrica, com F⁻¹ = F.','Todos os valores singulares de F são 1.','F NÃO é similar à identidade (tem autovalor −1).'] },
+
+  { type:'mc', topic:'Autovalores',
+    stem:'A é simétrica 3×3 com autovalores 2, 3 e 5. Quanto vale det(A)?',
+    opts:['10','30','3','0'], ans:1,
+    exp:'O determinante é o produto dos autovalores: 2·3·5 = 30. (E o traço seria a soma: 2+3+5 = 10.)',
+    vars:['A é inversível pois nenhum autovalor é 0.','Sendo simétrica, é diagonalizável: A = QΛQᵀ.','Aᵏ tem autovalores 2ᵏ,3ᵏ,5ᵏ.'] },
+
+  { type:'mc', topic:'Matrizes ortogonais',
+    stem:'Qual afirmação sobre uma matriz ortogonal Q é FALSA?',
+    opts:['QᵀQ = I','Preserva a norma-2: ‖Qx‖₂ = ‖x‖₂','Todos os valores singulares valem 1','Q é sempre simétrica'], ans:3,
+    exp:'A falsa é "Q é sempre simétrica". Ortogonal significa QᵀQ=I (colunas ortonormais), não simetria. Ex.: uma rotação de 90° é ortogonal mas não simétrica.',
+    vars:['Q⁻¹ = Qᵀ.','κ₂(Q) = 1 (perfeitamente condicionada).','U e V da SVD também são ortogonais.'] },
+
+  // ---------- NUMÉRICAS ----------
+  { type:'num', topic:'Normas matriciais',
+    stem:'Calcule ‖A‖₁ (maior soma de coluna, em módulo) para A = [[1, −3], [2, 2]].',
+    ans:5, tol:0.001,
+    exp:'‖A‖₁ é a maior soma de coluna em valor absoluto. Coluna 1: |1|+|2| = 3. Coluna 2: |−3|+|2| = 5. Máximo = 5.',
+    vars:['‖A‖∞ usaria as linhas: max(1+3, 2+2) = 4.','‖A‖₂ = σ_max (precisa da SVD).','‖A‖_F = √(1+9+4+4) = √18.'] },
+
+  { type:'num', topic:'Normas matriciais',
+    stem:'Uma matriz A tem valores singulares σ = (2, 3, 6). Quanto vale ‖A‖_F (norma de Frobenius)?',
+    ans:7, tol:0.001,
+    exp:'‖A‖_F = √(σ₁²+σ₂²+σ₃²) = √(4+9+36) = √49 = 7. (A norma de Frobenius junta TODOS os valores singulares.)',
+    vars:['‖A‖₂ = σ_max = 6 (só o maior).','Como σ não muda sob U e V, dá para usar a matriz Σ direto.','κ₂ = 6/2 = 3.'] },
+
+  { type:'num', topic:'Cholesky',
+    stem:'Para M = [[9, 3], [3, 5]] (simétrica), na fatoração de Cholesky M = LLᵀ, quanto vale o elemento L₂₂?',
+    ans:2, tol:0.001,
+    exp:'L₁₁ = √9 = 3. L₂₁ = 3/3 = 1. L₂₂ = √(5 − L₂₁²) = √(5 − 1) = √4 = 2. Como nenhuma raiz deu negativa, M é positiva definida.',
+    vars:['Se a raiz desse negativa, M não seria positiva definida.','Cholesky não precisa de pivoteamento e custa ≈ n³/3.','Resolver: Ly=b (desce), depois Lᵀx=y (sobe).'] },
+
+  { type:'num', topic:'Invariância de normas',
+    stem:'Te dão A = QR = UΣVᵀ com ‖A‖_F = √29 e Σ = diag(4, 3, α), α>0. Quanto vale α?',
+    ans:2, tol:0.001,
+    exp:'Como Q,U,V não mudam Frobenius, ‖Σ‖_F² = ‖A‖_F² = 29. Então 4² + 3² + α² = 29 ⇒ 25 + α² = 29 ⇒ α² = 4 ⇒ α = 2 (positivo).',
+    vars:['Mesmo truque vale com ‖R‖_F = ‖Σ‖_F.','Os valores singulares são 4, 3, 2.','‖A‖₂ = σ_max = 4.'] },
+
+  { type:'num', topic:'Pseudo-inversa',
+    stem:'A tem valores singulares σ = (4, 2, 5). Quanto vale ‖A⁺‖₂ (norma-2 da pseudo-inversa)? Use decimal.',
+    ans:0.5, tol:0.001,
+    exp:'A pseudo-inversa inverte os valores singulares: 1/4, 1/2, 1/5. A norma-2 é o MAIOR deles = 1/2 = 0,5. Isto é 1/σ_min, com σ_min = 2.',
+    vars:['σ_min de A vira o maior valor singular de A⁺.','A⁺ = VΣ⁺Uᵀ (U e V trocam de lado).','x = A⁺b é a solução de mínimos quadrados de menor norma.'] },
+
+  { type:'num', topic:'Mínimos quadrados',
+    stem:'Ajuste a reta y = c₀ + c₁t aos pontos (0,1), (1,2), (2,2) por mínimos quadrados. Quanto vale a inclinação c₁? Use decimal.',
+    ans:0.5, tol:0.01,
+    exp:'Com A = [[1,0],[1,1],[1,2]] e b = (1,2,2): AᵀA = [[3,3],[3,5]], Aᵀb = (5,6). Resolvendo, 2c₁ = 1 ⇒ c₁ = 0,5 (e c₀ = 7/6 ≈ 1,17).',
+    vars:['A equação normal é AᵀAx = Aᵀb.','Na prática, QR (Rx = Qᵀb) é mais estável que a equação normal.','Para polinômio de grau d, as colunas viram 1, t, t², …'] },
+
+  { type:'num', topic:'Produto interno',
+    stem:'Calcule o produto interno uᵀv para u = (1, 2, 3) e v = (2, 0, −1).',
+    ans:-1, tol:0.001,
+    exp:'uᵀv = 1·2 + 2·0 + 3·(−1) = 2 + 0 − 3 = −1. (O resultado é um número; se fosse 0, seriam ortogonais.)',
+    vars:['Produto externo uvᵀ daria uma matriz 3×3 de posto 1.','‖u‖₂ = √(1+4+9) = √14.','uᵀv = ‖u‖‖v‖cosθ.'] },
+
+  { type:'num', topic:'LU / substituição',
+    stem:'Resolvendo Ax = b com A = [[2,1],[6,8]] e b = (5, 20) via LU, quanto vale x₁?',
+    ans:2, tol:0.001,
+    exp:'L = [[1,0],[3,1]], U = [[2,1],[0,5]]. Ly=b: y₁=5, y₂=20−3·5=5. Ux=y: x₂=5/5=1, x₁=(5−1)/2=2. Logo x₁ = 2.',
+    vars:['Multiplicador ℓ₂₁ = 6/2 = 3.','Sistema triangular se resolve por substituição (O(n²)).','Pivô pequeno ⇒ use pivoteamento PA=LU.'] },
+
+  { type:'num', topic:'Posto via SVD',
+    stem:'Os valores singulares calculados de uma matriz 5×4 foram (7, 4, 3, 2·10⁻¹⁶). Qual é o posto numérico?',
+    ans:3, tol:0.001,
+    exp:'O posto é o número de valores singulares realmente diferentes de zero. O valor 2·10⁻¹⁶ é lixo de arredondamento (essencialmente zero). Logo o posto numérico é 3.',
+    vars:['Os σ ≈ 10⁻¹⁶ são desprezados (tolerância).','dim N(A) = n − r = 4 − 3 = 1.','As 3 primeiras colunas de U formam base de C(A).'] },
+
+  // ---------- VERDADEIRO / FALSO ----------
+  { type:'tf', topic:'Posto e existência',
+    stem:'Se A ∈ ℝ^{4×6} tem posto 4, então Ax = b tem solução para todo b ∈ ℝ⁴.',
+    ans:true,
+    exp:'Verdadeiro. Posto 4 = m (posto-linha completo) ⇒ C(A) = ℝ⁴, então todo b está em C(A). Além disso, como n=6 > r=4, há infinitas soluções (dim N(A) = 2).',
+    vars:['Solução nunca é única aqui (N(A) ≠ {0}).','Se fosse posto 3, existiriam b sem solução.','Existência ⇔ b ∈ C(A); unicidade ⇔ N(A) = {0}.'] },
+
+  { type:'tf', topic:'Similaridade vs. SVD',
+    stem:'Se B = M⁻¹AM (com M inversível qualquer), então A e B têm os mesmos valores singulares.',
+    ans:false,
+    exp:'Falso. Similaridade preserva AUTOVALORES, não valores singulares. Estes só são preservados sob equivalência ortogonal (M ortogonal). Ex.: A = diag(2,1) e M = [[1,1],[0,1]] dão mesmos autovalores, mas valores singulares diferentes.',
+    vars:['Autovetores também mudam: v vira M⁻¹v.','Se M for ortogonal, aí sim σ se preserva.','O algoritmo QR usa similaridade ORTOGONAL de propósito.'] },
+
+  { type:'tf', topic:'Projetores',
+    stem:'Um projetor ortogonal P tem autovalores apenas iguais a 0 e 1.',
+    ans:true,
+    exp:'Verdadeiro. Se Pv = λv, então P²v = λ²v; mas P² = P, logo λ² = λ ⇒ λ ∈ {0, 1}. O autoespaço de 1 é onde se projeta; o de 0 é o complemento ortogonal.',
+    vars:['Projetor ortogonal: P² = P e P = Pᵀ.','I − P projeta no complemento ortogonal.','Como é simétrico, é diagonalizável (admite fatoração espectral).'] },
+
+  { type:'tf', topic:'Comparação de normas',
+    stem:'Para qualquer matriz A, é possível que ‖A‖₂ seja maior que ‖A‖_F.',
+    ans:false,
+    exp:'Falso. Sempre ‖A‖₂ = σ₁ ≤ √(σ₁²+σ₂²+…) = ‖A‖_F. A norma-2 pega só o maior valor singular; a de Frobenius soma todos, então nunca é menor. Elas só coincidem quando A tem posto 1.',
+    vars:['‖A‖₂ ≤ ‖A‖_F ≤ √r · ‖A‖₂, com r = posto.','Igualdade ‖A‖₂ = ‖A‖_F ⇔ posto 1.','Ambas são invariantes sob multiplicação por ortogonais.'] },
+
+  { type:'tf', topic:'Diagonalização',
+    stem:'Toda matriz simétrica real pode ser defectiva (não diagonalizável) se tiver autovalores repetidos.',
+    ans:false,
+    exp:'Falso. Matriz simétrica real NUNCA é defectiva: pelo teorema espectral, ela sempre tem uma base ortonormal de autovetores, mesmo com autovalores repetidos. Sempre vale A = QΛQᵀ.',
+    vars:['Defectiva = multiplicidade geométrica < algébrica (só em não simétricas).','Toda matriz, mesmo defectiva, tem SVD.','Ex. de defectiva: [[1,1],[0,1]] (não é simétrica).'] }
+];
+
+const quizEl = document.getElementById('quiz');
+const state = { answered:0, score:0, results:{}, filter:'all' };
+
+function norm(v){ return v.replace(',', '.').replace(/\s/g,''); }
+
+function render(){
+  quizEl.innerHTML = '';
+  QUESTIONS.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'q' + ((state.filter==='all'||state.filter===q.type)?'':' hide');
+    card.dataset.type = q.type;
+    const tagTxt = q.type==='mc'?'Múltipla escolha':q.type==='num'?'Resposta numérica':'Verdadeiro ou falso';
+    let body = `<span class="tag ${q.type}">${tagTxt} · ${q.topic}</span>
+      <p class="stem"><span class="idx">${i+1}.</span>${q.stem}</p>`;
+
+    if(q.type==='mc'){
+      body += '<div class="opts">' + q.opts.map((o,k)=>
+        `<button class="opt" data-k="${k}"><span class="key">${String.fromCharCode(65+k)}</span><span>${o}</span></button>`).join('') + '</div>';
+    } else if(q.type==='num'){
+      body += `<div class="numrow"><input type="text" inputmode="decimal" placeholder="sua resposta">
+        <button class="btn" data-check>Verificar</button><span class="unit">use ponto ou vírgula para decimais</span></div>`;
+    } else {
+      body += `<div class="tfrow">
+        <button class="opt" data-tf="true"><span>Verdadeiro</span></button>
+        <button class="opt" data-tf="false"><span>Falso</span></button></div>`;
+    }
+    body += `<div class="exp"></div>`;
+    card.innerHTML = body;
+    quizEl.appendChild(card);
+    wire(card, q, i);
+  });
+  updateStats();
+}
+
+function reveal(card, q, correct, chosenTxt){
+  const exp = card.querySelector('.exp');
+  const vlist = q.vars.map(v=>`<li>${v}</li>`).join('');
+  const head = correct
+    ? `<div class="res ok">✓ Você acertou</div>`
+    : `<div class="res no">✗ ${q.type==='num'?('Resposta correta: '+q.ans):('Resposta correta: '+(q.type==='tf'?(q.ans?'Verdadeiro':'Falso'):''))}</div>`;
+  exp.innerHTML = head + `<div>${q.exp}</div>
+    <div class="vt">Variações e o que mais cai</div><ul>${vlist}</ul>`;
+  exp.classList.add('show');
+}
+
+function lock(card){ card.querySelectorAll('button').forEach(b=>{ if(!b.hasAttribute('data-keep')) b.disabled=true; }); }
+
+function score(q, i, correct){
+  if(state.results[i]!==undefined) return;
+  state.results[i] = correct;
+  state.answered++;
+  if(correct) state.score++;
+  updateStats();
+}
+
+function wire(card, q, i){
+  if(q.type==='mc'){
+    card.querySelectorAll('.opt').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const k = +btn.dataset.k, correct = k===q.ans;
+        card.querySelectorAll('.opt').forEach((b,bi)=>{ b.disabled=true;
+          if(bi===q.ans) b.classList.add('correct');
+          if(bi===k && !correct) b.classList.add('wrong'); });
+        score(q,i,correct); reveal(card,q,correct);
+      });
+    });
+  } else if(q.type==='num'){
+    const input = card.querySelector('input'), checkBtn = card.querySelector('[data-check]');
+    const go = ()=>{
+      const val = parseFloat(norm(input.value));
+      if(isNaN(val)){ input.focus(); return; }
+      const correct = Math.abs(val - q.ans) <= q.tol;
+      input.disabled=true; checkBtn.disabled=true;
+      input.style.borderColor = correct? 'var(--green)':'var(--red)';
+      score(q,i,correct); reveal(card,q,correct);
+    };
+    checkBtn.addEventListener('click', go);
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter') go(); });
+  } else {
+    card.querySelectorAll('.opt').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const chose = btn.dataset.tf==='true', correct = chose===q.ans;
+        card.querySelectorAll('.opt').forEach(b=>{ b.disabled=true;
+          const isC = (b.dataset.tf==='true')===q.ans;
+          if(isC) b.classList.add('correct'); });
+        if(!correct) btn.classList.add('wrong');
+        score(q,i,correct); reveal(card,q,correct);
+      });
+    });
+  }
+}
+
+function visibleCount(){
+  return QUESTIONS.filter(q=> state.filter==='all'||state.filter===q.type).length;
+}
+
+function updateStats(){
+  document.getElementById('answered').textContent = state.answered;
+  document.getElementById('count').textContent = QUESTIONS.length;
+  document.getElementById('score').textContent = state.score;
+  const pct = state.answered? Math.round(100*state.score/state.answered):0;
+  document.getElementById('pct').textContent = pct+'%';
+  document.getElementById('prog').style.width = Math.round(100*state.answered/QUESTIONS.length)+'%';
+  if(state.answered===QUESTIONS.length) showFinal();
+}
+
+function showFinal(){
+  const f = document.getElementById('final'); f.classList.add('show');
+  document.getElementById('finalScore').textContent = state.score+'/'+QUESTIONS.length;
+  const pct = Math.round(100*state.score/QUESTIONS.length);
+  const msg = pct>=60? 'Acima de 60% — no caminho para passar! Revise só o que errou.'
+                     : 'Abaixo de 60%. Foque nos temas marcados abaixo e refaça.';
+  document.getElementById('finalMsg').textContent = `${pct}% de aproveitamento. ${msg}`;
+  const wrong = QUESTIONS.map((q,i)=>({q,i})).filter(x=>state.results[x.i]===false);
+  const topics = [...new Set(wrong.map(x=>x.q.topic))];
+  document.getElementById('topics').innerHTML = topics.length
+    ? '<b>Temas para revisar:</b><ul>'+topics.map(t=>`<li>${t}</li>`).join('')+'</ul>'
+    : '<b>Você acertou tudo. Excelente.</b>';
+  f.scrollIntoView({behavior:'smooth'});
+}
+
+document.getElementById('filters').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.f==='reset'){ state.answered=0; state.score=0; state.results={};
+    document.getElementById('final').classList.remove('show'); render();
+    document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on', x.dataset.f==='all'));
+    state.filter='all'; return; }
+  state.filter = b.dataset.f;
+  document.querySelectorAll('#filters [data-f="all"],#filters [data-f="mc"],#filters [data-f="num"],#filters [data-f="tf"]')
+    .forEach(x=>x.classList.toggle('on', x.dataset.f===state.filter));
+  document.querySelectorAll('.q').forEach(c=>{
+    c.classList.toggle('hide', !(state.filter==='all'||state.filter===c.dataset.type));
+  });
+});
+
+render();
+</script>
+</body>
+</html>

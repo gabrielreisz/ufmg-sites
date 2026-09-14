@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UFMG 2026 — Sites de Estudo</title>
+<style>
+  :root { --bg:#f6f5f2; --card:#fff; --text:#1d1d1f; --muted:#6b6b70; --line:#e4e2dc; --accent:#1f5fbf; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#131315; --card:#1d1d20; --text:#ededee; --muted:#9a9aa0; --line:#2c2c30; --accent:#7eb0ff; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         padding-inline:16px; }
+  main { max-width:560px; margin:0 auto; padding-block:32px 48px; }
+  h1 { font-size:1.5rem; margin:0 0 4px; }
+  p.sub { color:var(--muted); margin:0 0 28px; }
+  h2 { font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:28px 0 10px; }
+  a.card { display:block; background:var(--card); border:1px solid var(--line); border-radius:14px;
+           padding:16px 18px; margin-bottom:10px; text-decoration:none; color:inherit; }
+  a.card:active { transform:scale(.99); }
+  .t { font-weight:600; }
+  .d { color:var(--muted); font-size:.9rem; }
+  footer { margin-top:32px; font-size:.85rem; color:var(--muted); }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>📚 UFMG 2026</h1>
+  <p class="sub">Sites de estudo interativos — funcionam no celular.</p>
+
+  <h2>2026/2 — semestre atual</h2>
+  <a class="card" href="revisao-interativa.html">
+    <div class="t">🃏 Revisão Interativa</div>
+    <div class="d">Flashcards de todas as matérias, questões de provas antigas e explicação dos slides</div>
+  </a>
+
+  <h2>2026/1</h2>
+  <a class="card" href="quiz-alc.html">
+    <div class="t">🧮 Quiz Interativo — ALC</div>
+    <div class="d">Álgebra Linear Computacional</div>
+  </a>
+  <a class="card" href="revisao-fcd.html">
+    <div class="t">📊 Revisão FCD — Inferência Estatística</div>
+    <div class="d">Fundamentos de Ciência de Dados</div>
+  </a>
+  <a class="card" href="simulado-ilc.html">
+    <div class="t">🧩 Simulado Interativo — ILC Prova 3</div>
+    <div class="d">Introdução à Lógica Computacional</div>
+  </a>
+
+  <footer>PDFs, livros e resumos ficam no repositório privado
+    <a href="https://github.com/gabrielreisz/ufmg">gabrielreisz/ufmg</a>.</footer>
+</main>
+</body>
+</html>

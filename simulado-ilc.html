@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulado Interativo — Prova 3 (ILC)</title>
+<script>
+MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+<style>
+:root{--azul:#1F4E79;--azulclaro:#DCE6F1;--verde:#1E7145;--verdeclaro:#E2EFDA;
+  --laranja:#C55A11;--laranjaclaro:#FCE4D6;--cinza:#595959;--vermelho:#B02418;--vermelhoclaro:#FBE3E1;}
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  margin:0;background:#f4f6f9;color:#1f2933;line-height:1.55}
+.wrap{max-width:820px;margin:0 auto;padding:24px 18px 80px}
+header{text-align:center;margin-bottom:18px}
+header h1{color:var(--azul);margin:0 0 4px;font-size:1.8rem}
+header p{color:var(--cinza);margin:2px 0;font-size:.95rem}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:22px;margin-bottom:18px}
+.pickbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+button{font-family:inherit;font-size:1rem;cursor:pointer;border:none;border-radius:10px;padding:11px 18px;font-weight:600;transition:.15s}
+.btn-primary{background:var(--azul);color:#fff}
+.btn-primary:hover{background:#163a5a}
+.btn-ghost{background:var(--azulclaro);color:var(--azul)}
+.btn-ghost:hover{background:#c5d6ec}
+.btn-green{background:var(--verde);color:#fff}
+.btn-green:hover{background:#155a35}
+button:disabled{opacity:.45;cursor:not-allowed}
+.progress{height:8px;background:#e3e8ef;border-radius:6px;overflow:hidden;margin-bottom:6px}
+.progress>div{height:100%;background:var(--azul);width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:.85rem;color:var(--cinza);margin-bottom:14px}
+.qhead{background:var(--azulclaro);border-left:5px solid var(--azul);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-weight:600}
+.qhead .tag{display:inline-block;font-size:.72rem;background:var(--azul);color:#fff;padding:2px 8px;border-radius:20px;margin-bottom:6px;font-weight:700;letter-spacing:.3px}
+.alt{display:flex;align-items:flex-start;gap:10px;border:1.5px solid #e1e6ee;border-radius:10px;padding:11px 13px;margin-bottom:9px;cursor:pointer;transition:.12s;background:#fff}
+.alt:hover{border-color:var(--azul);background:#f7faff}
+.alt.sel{border-color:var(--azul);background:var(--azulclaro)}
+.alt .box{flex:0 0 22px;height:22px;border:2px solid #9aa7b8;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:.85rem;margin-top:1px}
+.alt.sel .box{background:var(--azul);border-color:var(--azul)}
+.alt .letter{font-weight:700;margin-right:2px}
+.alt.right{border-color:var(--verde);background:var(--verdeclaro)}
+.alt.right .box{background:var(--verde);border-color:var(--verde)}
+.alt.wrongsel{border-color:var(--vermelho);background:var(--vermelhoclaro)}
+.alt.wrongsel .box{background:var(--vermelho);border-color:var(--vermelho)}
+.alt.locked{cursor:default;pointer-events:none}
+.mark{margin-left:auto;font-weight:700;font-size:.85rem}
+.mark.ok{color:var(--verde)}
+.mark.no{color:var(--vermelho)}
+.feedback{border-radius:10px;padding:14px 16px;margin-top:14px;display:none}
+.feedback.show{display:block}
+.feedback.correct{background:var(--verdeclaro);border:1.5px solid var(--verde)}
+.feedback.incorrect{background:var(--vermelhoclaro);border:1.5px solid var(--vermelho)}
+.feedback h3{margin:0 0 6px;font-size:1.05rem}
+.feedback.correct h3{color:var(--verde)}
+.feedback.incorrect h3{color:var(--vermelho)}
+.sol{background:#fff;border-radius:8px;padding:12px 14px;margin-top:10px;border:1px solid #e1e6ee}
+.sol h4{margin:0 0 8px;color:var(--azul);font-size:.98rem}
+.sol ol{margin:0;padding-left:22px}
+.sol li{margin-bottom:7px}
+.sol .key{font-weight:700;color:var(--verde)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.hint{font-size:.82rem;color:var(--cinza);margin-top:6px;font-style:italic}
+.result{text-align:center}
+.result .big{font-size:3rem;font-weight:800;color:var(--azul);margin:6px 0}
+.review-item{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:.9rem}
+.review-item.ok{background:var(--verdeclaro)}
+.review-item.no{background:var(--vermelhoclaro)}
+.review-item .n{font-weight:700}
+code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:.9em}
+.pill{display:inline-block;background:var(--laranjaclaro);color:var(--laranja);border-radius:20px;padding:2px 10px;font-size:.78rem;font-weight:700;margin-left:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Simulado Interativo — Prova 3</h1>
+    <p>Introdução à Lógica Computacional (ILC) · UFMG</p>
+    <p>Formato Moodle · marque <b>todas</b> as corretas · solução passo a passo ao errar</p>
+  </header>
+
+  <div id="screen-start" class="card">
+    <p style="margin-top:0">Escolha um simulado. Cada um tem <b>13 questões</b> de múltipla escolha em que <b>pode haver mais de uma alternativa correta</b>. Você marca as que acha verdadeiras, clica em <b>Verificar</b>, e se errar a questão a <b>solução completa passo a passo</b> aparece. As respostas foram conferidas computacionalmente. Os Simulados 1 a 3 são questões novas; a <b>Prova 3 — 2021/2</b> é a prova antiga original, com o gabarito oficial.</p>
+    <div class="pickbtns">
+      <button class="btn-primary" onclick="start(0)">Simulado 1</button>
+      <button class="btn-primary" onclick="start(1)">Simulado 2</button>
+      <button class="btn-primary" onclick="start(2)">Simulado 3</button>
+      <button class="btn-green" onclick="start(3)">★ Prova 3 — 2021/2 (original)</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:16px">Dica: tente resolver em até 50 min, sem consultar nada — como na prova real.</p>
+  </div>
+
+  <div id="screen-quiz" style="display:none">
+    <div class="card">
+      <div class="progress"><div id="bar"></div></div>
+      <div class="meta"><span id="qcount"></span><span id="scoremeta"></span></div>
+      <div id="qhead" class="qhead"></div>
+      <div id="alts"></div>
+      <div id="feedback" class="feedback"></div>
+      <div class="nav">
+        <button class="btn-ghost" id="btnQuit" onclick="quit()">Sair</button>
+        <div style="display:flex;gap:10px">
+          <button class="btn-green" id="btnCheck" onclick="check()">Verificar</button>
+          <button class="btn-primary" id="btnNext" onclick="next()" style="display:none">Próxima →</button>
+        </div>
+      </div>
+      <p class="hint" id="multihint"></p>
+    </div>
+  </div>
+
+  <div id="screen-end" style="display:none">
+    <div class="card result">
+      <h2 style="color:var(--azul);margin-top:0">Resultado</h2>
+      <div class="big" id="finalscore"></div>
+      <p id="finalmsg" style="color:var(--cinza)"></p>
+      <div id="review" style="text-align:left;margin-top:18px"></div>
+      <div class="pickbtns" style="margin-top:20px">
+        <button class="btn-primary" onclick="location.reload()">Voltar ao início</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====================== BANCO DE QUESTÕES ====================== */
+const SIMULADOS = [
+{
+ nome:"Simulado 1",
+ questoes:[
+  {tag:"Indução fraca",
+   enun:"Seja \\(P(n)\\) a afirmação \\(1+3+5+\\dots+(2n-1)=n^2\\) para todo inteiro \\(n\\ge 1\\). Prove por indução. Marque as corretas.",
+   alts:["O caso base \\(P(1)\\) é verdadeiro porque \\(1=1^2\\).",
+         "A hipótese de indução é \\(1+3+\\dots+(2k-1)=k^2\\) para um \\(k\\ge1\\).",
+         "No passo: \\(1+3+\\dots+(2k-1)+(2k+1)=k^2+(2k+1)=(k+1)^2\\).",
+         "No passo precisamos provar que \\(1+3+\\dots+(2k-1)=(k+1)^2\\).",
+         "O caso base correto desta prova é \\(P(0)\\)."],
+   correct:[0,1,2],
+   sol:["<b>Identifique o objetivo:</b> mostrar que a soma dos \\(n\\) primeiros ímpares é \\(n^2\\), para todo \\(n\\ge1\\).",
+        "<b>Caso base \\(P(1)\\):</b> o lado esquerdo é só o primeiro ímpar, \\(1\\); o direito é \\(1^2=1\\). Iguais \\(\\Rightarrow\\) (a) é <span class='key'>verdadeira</span>. Como começamos em \\(n=1\\), a base é \\(P(1)\\), não \\(P(0)\\): (e) é <b>falsa</b>.",
+        "<b>Hipótese de indução (HI):</b> supomos verdadeira para um \\(k\\) qualquer: \\(1+3+\\dots+(2k-1)=k^2\\). Logo (b) é <span class='key'>verdadeira</span>.",
+        "<b>Passo indutivo:</b> queremos \\(P(k+1)\\), ou seja a soma até o ímpar \\((2(k+1)-1)=(2k+1)\\). Somamos esse termo aos dois lados da HI: \\[1+3+\\dots+(2k-1)+(2k+1)=k^2+(2k+1).\\]",
+        "Agora fatoramos: \\(k^2+2k+1=(k+1)^2\\). Isso é exatamente \\(P(k+1)\\) \\(\\Rightarrow\\) (c) é <span class='key'>verdadeira</span>.",
+        "<b>Por que (d) é falsa:</b> no passo provamos a soma <i>até</i> \\((2k+1)\\) valendo \\((k+1)^2\\); a soma <i>até</i> \\((2k-1)\\) vale \\(k^2\\), não \\((k+1)^2\\). É a pegadinha de trocar o último termo.",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Indução forte",
+   enun:"Seja \\(P(n)\\): \"uma postagem de \\(n\\) centavos pode ser formada com selos de 4 e 7 centavos\". Prove por indução forte que \\(P(n)\\) vale para \\(n\\ge18\\). Marque as corretas.",
+   alts:["Caso base: \\(P(18),P(19),P(20),P(21)\\) são verdadeiras (\\(18{=}4{+}7{+}7\\), \\(19{=}4\\cdot3{+}7\\), \\(20{=}4\\cdot5\\), \\(21{=}7\\cdot3\\)).",
+         "A hipótese é que \\(P(j)\\) vale para todo \\(j\\) com \\(18\\le j\\le k\\).",
+         "No passo, para \\(k\\ge21\\), basta adicionar um selo de 4 à postagem de \\((k-3)\\) centavos.",
+         "Bastam dois casos base, \\(P(18)\\) e \\(P(19)\\).",
+         "No passo, para obter \\(k+1\\) basta adicionar um selo de 4 à postagem de \\((k-1)\\) centavos."],
+   correct:[0,1,2],
+   sol:["<b>Caso base:</b> precisamos cobrir os primeiros valores. \\(18=4+7+7\\); \\(19=4\\cdot3+7=12+7\\); \\(20=4\\cdot5\\); \\(21=7\\cdot3\\). Todos representáveis \\(\\Rightarrow\\) (a) é <span class='key'>verdadeira</span>.",
+        "<b>Quantos casos base?</b> O passo vai construir \\(k+1\\) a partir de um caso anterior somando um selo de 4, ou seja, a partir de \\((k+1)-4=k-3\\). Para garantir que \\(k-3\\) já é \\(\\ge18\\), precisamos que os valores \\(18,19,20,21\\) (quatro consecutivos) estejam na base. Logo (d), que usa só 2, é <b>falsa</b>.",
+        "<b>Hipótese (forte):</b> supomos \\(P(j)\\) verdadeira para todo \\(18\\le j\\le k\\). Assim (b) é <span class='key'>verdadeira</span>.",
+        "<b>Passo:</b> seja \\(k\\ge21\\), então \\(k-3\\ge18\\). Pela HI forte, \\(P(k-3)\\) vale: existe uma postagem de \\(k-3\\) centavos. Adicione <b>um selo de 4</b>: \\((k-3)+4=k+1\\). Logo \\(P(k+1)\\) vale \\(\\Rightarrow\\) (c) é <span class='key'>verdadeira</span>.",
+        "<b>Por que (e) é falsa:</b> somar 4 a uma postagem de \\((k-1)\\) dá \\((k-1)+4=k+3\\), não \\(k+1\\). Sempre confira a aritmética do passo!",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Indução · De Morgan",
+   enun:"Seja \\(P(n)\\): \\(\\overline{p_1\\wedge p_2\\wedge\\dots\\wedge p_n}=\\overline{p_1}\\vee\\overline{p_2}\\vee\\dots\\vee\\overline{p_n}\\), para todo inteiro positivo \\(n\\). Prove por indução. Marque as corretas.",
+   alts:["Caso base \\(P(1)\\): \\(\\overline{p_1}=\\overline{p_1}\\), verdadeiro.",
+         "A hipótese é \\(P(k)\\): \\(\\overline{p_1\\wedge\\dots\\wedge p_k}=\\overline{p_1}\\vee\\dots\\vee\\overline{p_k}\\).",
+         "Pelo passo e De Morgan: \\(\\overline{p_1\\wedge\\dots\\wedge p_k\\wedge p_{k+1}}=\\overline{p_1\\wedge\\dots\\wedge p_k}\\vee\\overline{p_{k+1}}=(\\overline{p_1}\\vee\\dots\\vee\\overline{p_k})\\vee\\overline{p_{k+1}}\\).",
+         "No passo: \\(\\overline{p_1\\wedge\\dots\\wedge p_{k+1}}=\\overline{p_1\\wedge\\dots\\wedge p_k}\\wedge\\overline{p_{k+1}}\\).",
+         "O caso base desta prova é \\(P(0)\\)."],
+   correct:[0,1,2],
+   sol:["<b>Ideia:</b> é a Lei de De Morgan generalizada para \\(n\\) proposições, provada por indução em \\(n\\).",
+        "<b>Base \\(P(1)\\):</b> com uma só proposição, \\(\\overline{p_1}=\\overline{p_1}\\), trivialmente verdadeiro \\(\\Rightarrow\\) (a) ok. A indução começa em \\(n=1\\), logo (e) (base \\(P(0)\\)) é <b>falsa</b>.",
+        "<b>HI:</b> supomos a igualdade para \\(k\\): \\(\\overline{p_1\\wedge\\dots\\wedge p_k}=\\overline{p_1}\\vee\\dots\\vee\\overline{p_k}\\). Logo (b) ok.",
+        "<b>Passo:</b> trate \\(p_1\\wedge\\dots\\wedge p_k\\) como um único bloco \\(Q\\). Aplicando De Morgan a dois operandos: \\(\\overline{Q\\wedge p_{k+1}}=\\overline{Q}\\vee\\overline{p_{k+1}}\\). O \\(\\wedge\\) vira \\(\\vee\\) ao passar pela barra.",
+        "Substituindo \\(\\overline{Q}\\) pela HI: \\((\\overline{p_1}\\vee\\dots\\vee\\overline{p_k})\\vee\\overline{p_{k+1}}\\). Isso é \\(P(k+1)\\) \\(\\Rightarrow\\) (c) ok.",
+        "<b>Por que (d) é falsa:</b> ela mantém um \\(\\wedge\\) entre os dois pedaços. De Morgan exige que a conjunção vire <b>disjunção</b> (\\(\\vee\\)) sob a negação.",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Função recursiva",
+   enun:"Considere a definição recursiva \\(f(\\lambda)=0\\) (string vazia) e \\(f(s)=1+f(x)\\) se \\(s=x\\cdot c\\), onde \\(c\\) é um único caractere. Marque as corretas.",
+   alts:["\\(f(s)\\) retorna o número de caracteres (comprimento) de \\(s\\).",
+         "\\(f(s)\\) retorna o <i>reverse</i> de \\(s\\).",
+         "\\(f(\\texttt{abc})=3\\).",
+         "\\(f(s)\\) retorna sempre 1.",
+         "\\(f(\\lambda)=0\\)."],
+   correct:[0,2,4],
+   sol:["<b>Estratégia:</b> nunca adivinhe o que uma função recursiva faz — <b>simule com um exemplo pequeno</b>.",
+        "Tome \\(s=\\texttt{abc}\\). Aqui \\(c=\\texttt{c}\\) e \\(x=\\texttt{ab}\\): \\(f(\\texttt{abc})=1+f(\\texttt{ab})\\).",
+        "\\(f(\\texttt{ab})=1+f(\\texttt{a})\\); \\(f(\\texttt{a})=1+f(\\lambda)=1+0=1\\).",
+        "Voltando: \\(f(\\texttt{ab})=1+1=2\\) e \\(f(\\texttt{abc})=1+2=3\\) \\(\\Rightarrow\\) (c) ok.",
+        "Cada chamada soma \\(1\\) e remove um caractere, até a string vazia (que vale 0). Ou seja, \\(f\\) <b>conta os caracteres</b>: é o comprimento da string \\(\\Rightarrow\\) (a) ok; e \\(f(\\lambda)=0\\) \\(\\Rightarrow\\) (e) ok.",
+        "<b>Por que (b) e (d) são falsas:</b> \\(f\\) devolve um número, não uma string, então não é o reverse; e o valor cresce com o tamanho, não é sempre 1.",
+        "<b>Resposta: a, c, e.</b>"]},
+
+  {tag:"Algoritmo recursivo",
+   enun:"Algoritmo <code>soma(a₁,…,aₙ)</code>: se \\(n=1\\) retorna \\(a_1\\); senão retorna \\(a_n+\\texttt{soma}(a_1,\\dots,a_{n-1})\\). Marque as corretas.",
+   alts:["Aplicado a \\(\\{3,5,1,2,4\\}\\) o algoritmo retorna 15.",
+         "Ao final ocorrem \\(n\\) chamadas da função recursiva.",
+         "Ao final ocorrem \\(\\log n\\) chamadas da função recursiva.",
+         "O caso base é \\(n=1\\), retornando \\(a_1\\).",
+         "O algoritmo retorna o mínimo da lista."],
+   correct:[0,1,3],
+   sol:["<b>O que faz:</b> separa o último elemento \\(a_n\\) e soma com a soma dos \\(n-1\\) primeiros. É a soma de todos os elementos.",
+        "<b>Simulando \\(\\{3,5,1,2,4\\}\\):</b> \\(4+(2+(1+(5+3)))=4+(2+(1+8))=4+(2+9)=4+11=15\\) \\(\\Rightarrow\\) (a) ok. Não é o mínimo \\(\\Rightarrow\\) (e) falsa.",
+        "<b>Caso base:</b> quando \\(n=1\\) devolve \\(a_1\\) e para \\(\\Rightarrow\\) (d) ok.",
+        "<b>Número de chamadas:</b> cada chamada remove 1 elemento, indo de \\(n\\) até \\(1\\): são \\(n\\) chamadas (custo linear) \\(\\Rightarrow\\) (b) ok.",
+        "<b>Por que (c) é falsa:</b> \\(\\log n\\) chamadas só aparecem quando o problema é <b>dividido ao meio</b> a cada passo (ex.: busca binária). Aqui tiramos um por vez, então é \\(n\\).",
+        "<b>Resposta: a, b, d.</b>"]},
+
+  {tag:"Conjunto recursivo",
+   enun:"Seja \\(S\\) definido por: \\((0,0)\\in S\\); se \\((a,b)\\in S\\) então \\((a+1,b+2)\\in S\\). Marque as corretas.",
+   alts:["\\(S=\\{(a,b)\\mid a,b\\in\\mathbb{N},\\ b=2a\\}\\).",
+         "\\((3,6)\\in S\\).",
+         "\\((2,3)\\in S\\).",
+         "Todo \\((a,b)\\in S\\) tem \\(b\\) par.",
+         "\\(S=\\{(a,b)\\mid a=b\\}\\)."],
+   correct:[0,1,3],
+   sol:["<b>Gere os primeiros elementos:</b> começa em \\((0,0)\\). Cada passo soma 1 ao primeiro e 2 ao segundo: \\((0,0)\\to(1,2)\\to(2,4)\\to(3,6)\\to\\dots\\)",
+        "<b>Padrão:</b> depois de \\(a\\) passos temos \\((a,2a)\\). Ou seja \\(b=2a\\) \\(\\Rightarrow\\) (a) ok.",
+        "Como \\((3,6)\\) é \\((a,2a)\\) com \\(a=3\\), ele está em \\(S\\) \\(\\Rightarrow\\) (b) ok.",
+        "Como \\(b=2a\\), \\(b\\) é sempre par \\(\\Rightarrow\\) (d) ok.",
+        "<b>Por que (c) é falsa:</b> \\((2,3)\\) teria \\(b=3\\neq 2\\cdot2=4\\). Não satisfaz \\(b=2a\\).",
+        "<b>Por que (e) é falsa:</b> \\(a=b\\) só vale em \\((0,0)\\); já \\((1,2)\\) tem \\(a\\neq b\\).",
+        "<b>Resposta: a, b, d.</b>"]},
+
+  {tag:"Conjunto recursivo",
+   enun:"Seja \\(S\\): \\(4\\in S\\); se \\(x\\in S\\) então \\(x+5\\in S\\). Marque as corretas.",
+   alts:["\\(S=\\{x\\in\\mathbb{Z}^+\\mid x\\text{ tem resto }4\\text{ na divisão por }5\\}\\).",
+         "\\(19\\in S\\).",
+         "\\(S=\\{x\\in\\mathbb{Z}^+\\mid x\\text{ é divisível por }4\\}\\).",
+         "\\(14\\in S\\).",
+         "\\(S=\\{x\\in\\mathbb{Z}^+\\mid x\\text{ tem resto }5\\text{ na divisão por }4\\}\\)."],
+   correct:[0,1,3],
+   sol:["<b>Gere os elementos:</b> \\(4\\to 9\\to 14\\to 19\\to 24\\to\\dots\\) (sempre somando 5).",
+        "<b>Padrão:</b> todos deixam resto \\(4\\) ao dividir por \\(5\\) (pois \\(4\\equiv4\\), \\(9\\equiv4\\), \\(14\\equiv4\\) mod 5) \\(\\Rightarrow\\) (a) ok.",
+        "\\(14\\) e \\(19\\) aparecem na lista \\(\\Rightarrow\\) (b) e (d) ok.",
+        "<b>Por que (c) é falsa:</b> \\(9\\in S\\) não é divisível por 4.",
+        "<b>Por que (e) é falsa:</b> resto na divisão por 4 só pode ser 0,1,2,3 — \"resto 5\" nem faz sentido.",
+        "<b>Resposta: a, b, d.</b>"]},
+
+  {tag:"Função booleana",
+   enun:"Considere \\(F(x,y,z)=x+\\overline{y}\\,z\\). Marque as corretas.",
+   alts:["\\(F(0,0,0)=0\\).","\\(F(0,0,1)=1\\).","\\(F(1,0,0)=1\\).","\\(F(0,1,1)=1\\).","\\(F(0,1,0)=1\\)."],
+   correct:[0,1,2],
+   sol:["<b>Avalie sempre de dentro para fora.</b> \\(F=x+\\overline{y}\\,z\\): primeiro \\(\\overline{y}\\,z\\), depois somar \\(x\\) (OR).",
+        "\\(F(0,0,0)=0+\\overline{0}\\cdot0=0+1\\cdot0=0\\) \\(\\Rightarrow\\) (a) ok.",
+        "\\(F(0,0,1)=0+\\overline{0}\\cdot1=0+1=1\\) \\(\\Rightarrow\\) (b) ok.",
+        "\\(F(1,0,0)=1+\\overline{0}\\cdot0=1+0=1\\) (basta o \\(x=1\\) no OR) \\(\\Rightarrow\\) (c) ok.",
+        "\\(F(0,1,1)=0+\\overline{1}\\cdot1=0+0\\cdot1=0\\) \\(\\Rightarrow\\) (d) <b>falsa</b>.",
+        "\\(F(0,1,0)=0+\\overline{1}\\cdot0=0\\) \\(\\Rightarrow\\) (e) <b>falsa</b>.",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Mapa de Karnaugh",
+   enun:"Use um mapa de Karnaugh para simplificar a função \\(F(w,x,y,z)=\\overline{w}\\,\\overline{x}\\,\\overline{y}\\,\\overline{z}+\\overline{w}\\,\\overline{x}\\,\\overline{y}z+\\overline{w}x\\,\\overline{y}\\,\\overline{z}+\\overline{w}x\\,\\overline{y}z+wx\\,\\overline{y}\\,\\overline{z}+wx\\,\\overline{y}z\\). Marque as corretas.",
+   alts:["\\(F=x\\overline{y}+\\overline{w}\\,\\overline{y}\\).",
+         "\\(F=\\overline{y}\\,(x+\\overline{w})\\).",
+         "\\(F=x\\overline{y}+\\overline{w}\\,\\overline{x}\\).",
+         "\\(F=\\overline{w}\\,\\overline{y}+wxy\\).",
+         "\\(F=xy+\\overline{w}\\,\\overline{y}\\)."],
+   correct:[0,1],
+   sol:["<b>Observação chave:</b> todos os 6 produtos contêm \\(\\overline{y}\\) (ou seja, todos têm \\(y=0\\)). Isso já sugere que \\(\\overline{y}\\) será fator comum.",
+        "<b>Liste os minitermos</b> em \\((w,x,y,z)\\): \\(0000,0001,0100,0101,1100,1101\\).",
+        "<b>Agrupamento 1:</b> \\(0100,0101,1100,1101\\) têm \\(x=1,\\,y=0\\) (com \\(w,z\\) variando) → grupo \\(x\\overline{y}\\).",
+        "<b>Agrupamento 2:</b> \\(0000,0001,0100,0101\\) têm \\(w=0,\\,y=0\\) → grupo \\(\\overline{w}\\,\\overline{y}\\).",
+        "Os dois grupos cobrem todos os 6 minitermos, então \\(F=x\\overline{y}+\\overline{w}\\,\\overline{y}\\) \\(\\Rightarrow\\) (a) ok.",
+        "Fatorando \\(\\overline{y}\\): \\(F=\\overline{y}(x+\\overline{w})\\) — é a mesma expressão \\(\\Rightarrow\\) (b) ok.",
+        "<b>Por que as outras falham:</b> (c) tem \\(\\overline{w}\\,\\overline{x}\\) que cobriria \\(x=0\\), incluindo minitermos não presentes; (d) e (e) têm termos com \\(y=1\\) (\\(wxy\\), \\(xy\\)), mas nenhum miniterm tem \\(y=1\\).",
+        "<b>Resposta: a, b.</b>"]},
+
+  {tag:"Dualidade",
+   enun:"Marque as alternativas que apresentam corretamente o <b>dual</b> da expressão indicada. (Regra: troca-se \\(+\\leftrightarrow\\cdot\\) e \\(0\\leftrightarrow1\\); complementos permanecem.)",
+   alts:["O dual de \\(xy+z\\) é \\((x+y)z\\).",
+         "O dual de \\(x+\\overline{y}\\) é \\(x\\,\\overline{y}\\).",
+         "O dual de \\(xy+z\\) é \\((x+y)+z\\).",
+         "O dual de \\(x\\cdot1\\) é \\(x+0\\).",
+         "O dual de \\(\\overline{x}\\) é \\(x\\)."],
+   correct:[0,1,3],
+   sol:["<b>Regra do dual:</b> troque cada \\(+\\) por \\(\\cdot\\) e cada \\(\\cdot\\) por \\(+\\); troque \\(0\\) por \\(1\\) e \\(1\\) por \\(0\\). As variáveis e seus complementos <b>não mudam</b>.",
+        "(a) \\(xy+z\\): o \\(\\cdot\\) vira \\(+\\) e o \\(+\\) vira \\(\\cdot\\): \\((x+y)\\cdot z=(x+y)z\\) \\(\\Rightarrow\\) ok.",
+        "(b) \\(x+\\overline{y}\\): o \\(+\\) vira \\(\\cdot\\), o \\(\\overline{y}\\) permanece: \\(x\\cdot\\overline{y}=x\\overline{y}\\) \\(\\Rightarrow\\) ok.",
+        "(d) \\(x\\cdot1\\): o \\(\\cdot\\) vira \\(+\\) e o \\(1\\) vira \\(0\\): \\(x+0\\) \\(\\Rightarrow\\) ok.",
+        "<b>(c) falsa:</b> manteve o \\(+\\) externo; deveria ter virado \\(\\cdot\\): o dual correto é \\((x+y)z\\).",
+        "<b>(e) falsa:</b> o dual não mexe em complementos. O dual de \\(\\overline{x}\\) é o próprio \\(\\overline{x}\\), não \\(x\\).",
+        "<b>Resposta: a, b, d.</b>"]},
+
+  {tag:"Circuito lógico",
+   enun:"Circuito: \\(x\\) e \\(y\\) entram em uma porta AND; a saída dessa porta e a variável \\(z\\) entram em uma porta OR; a saída da OR passa por um inversor (NOT). Marque as corretas (saída do circuito).",
+   alts:["\\(\\overline{(xy)+z}\\).",
+         "\\(\\overline{xy}+z\\).",
+         "\\((xy)+z\\).",
+         "\\((\\overline{x}+\\overline{y})\\,\\overline{z}\\).",
+         "\\(\\overline{x}\\,\\overline{y}\\,\\overline{z}\\)."],
+   correct:[0,3],
+   sol:["<b>Propague as expressões da entrada à saída.</b>",
+        "Porta AND de \\(x,y\\): produz \\(xy\\).",
+        "Porta OR de \\(xy\\) e \\(z\\): produz \\(xy+z\\).",
+        "Inversor (NOT) sobre isso: \\(\\overline{xy+z}\\) \\(\\Rightarrow\\) (a) ok.",
+        "<b>Forma equivalente (De Morgan):</b> \\(\\overline{xy+z}=\\overline{xy}\\cdot\\overline{z}=(\\overline{x}+\\overline{y})\\,\\overline{z}\\) \\(\\Rightarrow\\) (d) ok.",
+        "<b>Por que as outras falham:</b> (b) só negou parte; (c) esqueceu o inversor; (e) seria \\(\\overline{x+y+z}\\), expressão diferente.",
+        "<b>Resposta: a, d.</b>"]},
+
+  {tag:"Igualdade de funções",
+   enun:"Considere \\(F_1(x,y,z)=x+yz\\) e \\(F_2(x,y,z)=(x+y)(x+z)\\). Marque as corretas.",
+   alts:["\\(F_1=F_2\\) para todo \\(x,y,z\\in\\{0,1\\}\\).",
+         "\\(F_1(0,1,1)=1\\) e \\(F_2(0,1,1)=1\\).",
+         "\\(F_1(0,0,1)=0\\) e \\(F_2(0,0,1)=0\\).",
+         "\\(F_1(1,0,0)=0\\).",
+         "\\(F_1(0,1,0)=1\\)."],
+   correct:[0,1,2],
+   sol:["<b>Lei distributiva booleana:</b> \\(x+yz=(x+y)(x+z)\\). Logo \\(F_1=F_2\\) sempre \\(\\Rightarrow\\) (a) ok.",
+        "<b>Confira (b):</b> \\(F_1(0,1,1)=0+1\\cdot1=1\\); \\(F_2=(0+1)(0+1)=1\\cdot1=1\\). Ok.",
+        "<b>Confira (c):</b> \\(F_1(0,0,1)=0+0\\cdot1=0\\); \\(F_2=(0+0)(0+1)=0\\cdot1=0\\). Ok.",
+        "<b>(d) falsa:</b> \\(F_1(1,0,0)=1+0\\cdot0=1\\) (não 0); basta \\(x=1\\) no OR.",
+        "<b>(e) falsa:</b> \\(F_1(0,1,0)=0+1\\cdot0=0\\) (não 1).",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Cardinalidade",
+   enun:"Sobre cardinalidade e enumerabilidade, marque as corretas.",
+   alts:["O conjunto dos números racionais \\(\\mathbb{Q}\\) é enumerável.",
+         "O conjunto dos números reais entre 0 e 1 é enumerável.",
+         "O conjunto dos inteiros \\(\\mathbb{Z}\\) é enumerável.",
+         "O conjunto dos inteiros pares positivos é enumerável.",
+         "O conjunto das partes de \\(\\mathbb{N}\\) (\\(\\mathcal{P}(\\mathbb{N})\\)) é enumerável."],
+   correct:[0,2,3],
+   sol:["<b>Regra:</b> um conjunto é enumerável (contável) se é finito ou se dá para listar seus elementos numa sequência \\(a_1,a_2,a_3,\\dots\\) cobrindo todos.",
+        "(c) \\(\\mathbb{Z}\\): listamos \\(0,1,-1,2,-2,3,-3,\\dots\\) — todo inteiro aparece \\(\\Rightarrow\\) enumerável, ok.",
+        "(d) pares positivos: \\(2,4,6,8,\\dots\\), bijeção óbvia com \\(\\mathbb{Z}^+\\) \\(\\Rightarrow\\) enumerável, ok.",
+        "(a) \\(\\mathbb{Q}\\): percorrendo a tabela de frações \\(i/j\\) em diagonais (pulando repetições) listamos todos os racionais \\(\\Rightarrow\\) enumerável, ok. (Resultado clássico, embora surpreenda.)",
+        "<b>(b) falsa:</b> os reais de \\([0,1)\\) são <b>não-enumeráveis</b> (diagonalização de Cantor: qualquer lista deixa de fora um número construído trocando o \\(i\\)-ésimo dígito do \\(i\\)-ésimo da lista).",
+        "<b>(e) falsa:</b> \\(\\mathcal{P}(\\mathbb{N})\\) também é não-enumerável (mesmo argumento de diagonalização; tem cardinalidade maior que \\(\\aleph_0\\)).",
+        "<b>Resposta: a, c, d.</b>"]}
+ ]
+},
+{
+ nome:"Simulado 2",
+ questoes:[
+  {tag:"Indução fraca",
+   enun:"Seja \\(P(n)\\): \\(1+2+\\dots+n=\\dfrac{n(n+1)}{2}\\), para \\(n\\ge1\\). Prove por indução. Marque as corretas.",
+   alts:["\\(P(1)\\) é verdadeiro: \\(1=\\frac{1\\cdot2}{2}=1\\).",
+         "A hipótese de indução é \\(1+2+\\dots+k=\\frac{k(k+1)}{2}\\).",
+         "No passo: \\(1+2+\\dots+k+(k+1)=\\frac{k(k+1)}{2}+(k+1)=\\frac{(k+1)(k+2)}{2}\\).",
+         "Não é possível provar por indução, pois a fórmula é falsa.",
+         "No passo, somamos \\(k+2\\) a ambos os lados da igualdade."],
+   correct:[0,1,2],
+   sol:["<b>Base \\(P(1)\\):</b> esquerdo \\(=1\\); direito \\(=\\frac{1\\cdot2}{2}=1\\). Iguais \\(\\Rightarrow\\) (a) ok.",
+        "<b>HI:</b> supomos \\(1+2+\\dots+k=\\frac{k(k+1)}{2}\\) \\(\\Rightarrow\\) (b) ok.",
+        "<b>Passo:</b> somamos o próximo termo \\((k+1)\\) aos dois lados: \\(\\frac{k(k+1)}{2}+(k+1)\\).",
+        "Coloque \\((k+1)\\) em evidência: \\((k+1)\\left(\\frac{k}{2}+1\\right)=(k+1)\\cdot\\frac{k+2}{2}=\\frac{(k+1)(k+2)}{2}\\). É \\(P(k+1)\\) \\(\\Rightarrow\\) (c) ok.",
+        "<b>(d) falsa:</b> a fórmula é verdadeira (soma de Gauss) e foi provada por indução.",
+        "<b>(e) falsa:</b> somamos \\((k+1)\\), o próximo termo da soma, não \\(k+2\\).",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Indução · divisibilidade",
+   enun:"Prove por indução que \\(3\\) divide \\(n^3-n\\) para todo inteiro \\(n\\ge0\\). Marque as corretas.",
+   alts:["Caso base \\(n=0\\): \\(0^3-0=0\\), divisível por 3.",
+         "A hipótese de indução é que \\(3\\mid k^3-k\\).",
+         "No passo: \\((k+1)^3-(k+1)=(k^3-k)+3(k^2+k)\\), divisível por 3.",
+         "No passo: \\((k+1)^3-(k+1)=(k^3-k)+3k^2\\).",
+         "A propriedade vale apenas para \\(n\\) par."],
+   correct:[0,1,2],
+   sol:["<b>Base \\(n=0\\):</b> \\(0^3-0=0\\), e \\(3\\mid 0\\) \\(\\Rightarrow\\) (a) ok.",
+        "<b>HI:</b> supomos \\(3\\mid k^3-k\\) \\(\\Rightarrow\\) (b) ok.",
+        "<b>Passo — expanda \\((k+1)^3-(k+1)\\):</b> \\((k+1)^3=k^3+3k^2+3k+1\\). Então \\((k+1)^3-(k+1)=k^3+3k^2+3k+1-k-1=k^3-k+3k^2+3k\\).",
+        "Agrupe: \\(=(k^3-k)+3(k^2+k)\\). O primeiro termo é divisível por 3 (HI) e o segundo é \\(3\\times\\) algo \\(\\Rightarrow\\) a soma é divisível por 3 \\(\\Rightarrow\\) (c) ok.",
+        "<b>(d) falsa:</b> ela escreveu \\(3k^2\\) em vez de \\(3(k^2+k)=3k^2+3k\\) — perdeu o \\(+3k\\).",
+        "<b>(e) falsa:</b> vale para todo \\(n\\ge0\\), não só pares (ex.: \\(n=3\\): \\(27-3=24\\), divisível por 3).",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Indução estrutural",
+   enun:"Seja \\(S\\): \\((0,0)\\in S\\); se \\((a,b)\\in S\\) então \\((a+2,b+3)\\in S\\) e \\((a+3,b+2)\\in S\\). Use indução estrutural para mostrar que \\(5\\mid a+b\\). Marque as corretas.",
+   alts:["Caso base \\((0,0)\\): \\(a+b=0\\), divisível por 5.",
+         "No passo, cada regra soma 5 a \\(a+b\\), preservando a divisibilidade por 5.",
+         "A hipótese é que \\(5\\mid a+b\\) para um \\((a,b)\\) já em \\(S\\).",
+         "Todo \\((a,b)\\in S\\) tem \\(a\\) e \\(b\\) múltiplos de 5.",
+         "\\((2,3)\\in S\\) e \\((3,2)\\in S\\)."],
+   correct:[0,1,2,4],
+   sol:["<b>Base estrutural:</b> o único elemento-base é \\((0,0)\\), com \\(a+b=0\\), e \\(5\\mid0\\) \\(\\Rightarrow\\) (a) ok.",
+        "<b>Primeiras aplicações:</b> de \\((0,0)\\) obtemos \\((2,3)\\) e \\((3,2)\\). Ambos têm \\(a+b=5\\) \\(\\Rightarrow\\) (e) ok.",
+        "<b>HI estrutural:</b> supomos \\(5\\mid a+b\\) para um \\((a,b)\\) já construído \\(\\Rightarrow\\) (c) ok.",
+        "<b>Passo:</b> a regra \\((a+2,b+3)\\) dá nova soma \\((a+b)+5\\); a regra \\((a+3,b+2)\\) também dá \\((a+b)+5\\). Somar 5 preserva a divisibilidade por 5 \\(\\Rightarrow\\) (b) ok.",
+        "<b>(d) falsa:</b> \\(a\\) e \\(b\\) individualmente não precisam ser múltiplos de 5 — contraexemplo \\((2,3)\\). O que é múltiplo de 5 é a <b>soma</b>.",
+        "<b>Resposta: a, b, c, e.</b>"]},
+
+  {tag:"Função recursiva",
+   enun:"Considere \\(f(0)=1\\) e \\(f(n)=2\\cdot f(n-1)\\) para \\(n\\ge1\\). Marque as corretas.",
+   alts:["\\(f(3)=8\\).","\\(f(n)=2^n\\).","\\(f(4)=16\\).","\\(f(n)=2n\\).","\\(f(0)=0\\)."],
+   correct:[0,1,2],
+   sol:["<b>Calcule passo a passo:</b> \\(f(0)=1\\); \\(f(1)=2\\cdot1=2\\); \\(f(2)=2\\cdot2=4\\); \\(f(3)=2\\cdot4=8\\); \\(f(4)=2\\cdot8=16\\).",
+        "\\(f(3)=8\\) \\(\\Rightarrow\\) (a) ok; \\(f(4)=16\\) \\(\\Rightarrow\\) (c) ok.",
+        "<b>Fórmula fechada:</b> cada passo dobra o valor a partir de 1, logo \\(f(n)=2^n\\) \\(\\Rightarrow\\) (b) ok.",
+        "<b>(d) falsa:</b> \\(2n\\) daria \\(f(3)=6\\), mas obtivemos 8. Crescimento é exponencial, não linear.",
+        "<b>(e) falsa:</b> o caso base é \\(f(0)=1\\), não 0.",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Algoritmo recursivo",
+   enun:"Algoritmo <code>maior(a₁,…,aₙ)</code>: se \\(n=1\\) retorna \\(a_1\\); senão retorna \\(\\max(a_n,\\texttt{maior}(a_1,\\dots,a_{n-1}))\\). Marque as corretas.",
+   alts:["Retorna o máximo do conjunto; em \\(\\{3,5,1,2,4\\}\\) retorna 5.",
+         "Com \\(A=(n=1)\\), \\(B=a_1\\), \\(C=\\max()\\), \\(D=a_n\\), \\(E=\\texttt{maior}(a_1,\\dots,a_{n-1})\\), o algoritmo está correto.",
+         "Ao final ocorrem \\(n\\) chamadas da função recursiva.",
+         "Retorna sempre \\(a_1\\).",
+         "Ao final ocorrem \\(n^2\\) chamadas da função recursiva."],
+   correct:[0,1,2],
+   sol:["<b>O que faz:</b> compara o último elemento com o máximo dos \\(n-1\\) primeiros — é o máximo da lista.",
+        "<b>Simulando \\(\\{3,5,1,2,4\\}\\):</b> \\(\\max(4,\\max(2,\\max(1,\\max(5,3))))=\\max(4,\\max(2,\\max(1,5)))=\\max(4,\\max(2,5))=\\max(4,5)=5\\) \\(\\Rightarrow\\) (a) ok.",
+        "<b>Estrutura \"if A return B; else return C(D,E)\":</b> caso base \\(A=(n{=}1)\\), \\(B=a_1\\); recursão \\(C=\\max\\), \\(D=a_n\\), \\(E=\\texttt{maior}(a_1,\\dots,a_{n-1})\\) \\(\\Rightarrow\\) (b) ok.",
+        "<b>Chamadas:</b> remove 1 elemento por vez, de \\(n\\) a \\(1\\): são \\(n\\) chamadas \\(\\Rightarrow\\) (c) ok.",
+        "<b>(d) falsa:</b> só retornaria \\(a_1\\) se ele fosse o máximo.",
+        "<b>(e) falsa:</b> \\(n^2\\) implicaria recursão dupla; aqui há uma chamada por nível.",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Conjunto recursivo",
+   enun:"Seja \\(S\\): \\((1,1)\\in S\\); se \\((a,b)\\in S\\) então \\((a+1,b)\\in S\\) e \\((a,b+1)\\in S\\). Marque as corretas.",
+   alts:["\\(S=\\{(a,b)\\mid a,b\\in\\mathbb{Z}^+\\}\\).",
+         "\\((5,3)\\in S\\).",
+         "\\((1,1)\\) é o único elemento de \\(S\\).",
+         "\\((0,1)\\in S\\).",
+         "Todo par de inteiros positivos pertence a \\(S\\)."],
+   correct:[0,1,4],
+   sol:["<b>O que as regras fazem:</b> a partir de \\((1,1)\\), uma regra incrementa \\(a\\), a outra incrementa \\(b\\). Repetindo, alcançamos qualquer \\((a,b)\\) com \\(a\\ge1\\) e \\(b\\ge1\\).",
+        "Ex.: para chegar a \\((5,3)\\): aplique \\(+1\\) em \\(a\\) quatro vezes e \\(+1\\) em \\(b\\) duas vezes \\(\\Rightarrow\\) (b) ok.",
+        "Logo \\(S\\) é exatamente \\(\\mathbb{Z}^+\\times\\mathbb{Z}^+\\) \\(\\Rightarrow\\) (a) e (e) ok.",
+        "<b>(c) falsa:</b> a partir de \\((1,1)\\) geramos infinitos pares.",
+        "<b>(d) falsa:</b> \\(a\\) começa em 1 e só aumenta; nunca chega a 0. Então \\((0,1)\\notin S\\).",
+        "<b>Resposta: a, b, e.</b>"]},
+
+  {tag:"Conjunto recursivo",
+   enun:"Seja \\(S\\): \\(1\\in S\\); se \\(x\\in S\\) então \\(2x\\in S\\). Marque as corretas.",
+   alts:["\\(S=\\{2^n\\mid n\\in\\mathbb{N}\\}\\).",
+         "\\(16\\in S\\).",
+         "\\(S\\) é o conjunto dos números pares.",
+         "\\(6\\in S\\).",
+         "Todo elemento de \\(S\\), exceto 1, é par."],
+   correct:[0,1,4],
+   sol:["<b>Gere:</b> \\(1\\to2\\to4\\to8\\to16\\to32\\to\\dots\\) (sempre dobrando).",
+        "São as potências de 2: \\(S=\\{1,2,4,8,16,\\dots\\}=\\{2^n\\mid n\\in\\mathbb{N}\\}\\) \\(\\Rightarrow\\) (a) ok; \\(16=2^4\\in S\\) \\(\\Rightarrow\\) (b) ok.",
+        "Exceto o \\(1\\) (base), todos são da forma \\(2^n\\) com \\(n\\ge1\\), portanto pares \\(\\Rightarrow\\) (e) ok.",
+        "<b>(c) falsa:</b> \\(1\\in S\\) é ímpar, e nem todo par está (ex.: \\(6\\notin S\\)).",
+        "<b>(d) falsa:</b> \\(6\\) não é potência de 2 (\\(4\\to8\\) pula o 6).",
+        "<b>Resposta: a, b, e.</b>"]},
+
+  {tag:"Função booleana",
+   enun:"Considere \\(F(x,y,z)=\\overline{x}\\,y+xz\\). Marque as corretas.",
+   alts:["\\(F(0,1,0)=1\\).","\\(F(1,0,1)=1\\).","\\(F(0,0,0)=1\\).","\\(F(1,1,0)=0\\).","\\(F(0,1,1)=0\\)."],
+   correct:[0,1,3],
+   sol:["<b>Forma:</b> \\(F=\\overline{x}y+xz\\) — é 1 se (\\(x=0\\) e \\(y=1\\)) ou (\\(x=1\\) e \\(z=1\\)).",
+        "\\(F(0,1,0)=\\overline{0}\\cdot1+0\\cdot0=1\\cdot1+0=1\\) \\(\\Rightarrow\\) (a) ok.",
+        "\\(F(1,0,1)=\\overline{1}\\cdot0+1\\cdot1=0+1=1\\) \\(\\Rightarrow\\) (b) ok.",
+        "\\(F(1,1,0)=\\overline{1}\\cdot1+1\\cdot0=0+0=0\\) \\(\\Rightarrow\\) (d) ok.",
+        "<b>(c) falsa:</b> \\(F(0,0,0)=\\overline{0}\\cdot0+0\\cdot0=0\\) (não 1).",
+        "<b>(e) falsa:</b> \\(F(0,1,1)=\\overline{0}\\cdot1+0\\cdot1=1\\) (não 0).",
+        "<b>Resposta: a, b, d.</b>"]},
+
+  {tag:"Mapa de Karnaugh",
+   enun:"Considere \\(F(x,y,z)=\\overline{x}\\,\\overline{y}\\,\\overline{z}+\\overline{x}y\\,\\overline{z}+x\\,\\overline{y}\\,\\overline{z}+xy\\,\\overline{z}\\). Marque as corretas.",
+   alts:["A expressão mínima de \\(F\\) é \\(\\overline{z}\\).",
+         "\\(F\\) vale 1 exatamente quando \\(z=0\\).",
+         "A expressão mínima de \\(F\\) é \\(\\overline{y}\\,\\overline{z}\\).",
+         "\\(F(1,1,0)=1\\).",
+         "\\(F(0,0,1)=1\\)."],
+   correct:[0,1,3],
+   sol:["<b>Observe os 4 minitermos:</b> \\(\\overline{x}\\,\\overline{y}\\,\\overline{z},\\ \\overline{x}y\\,\\overline{z},\\ x\\,\\overline{y}\\,\\overline{z},\\ xy\\,\\overline{z}\\). Todos têm \\(\\overline{z}\\) (isto é, \\(z=0\\)).",
+        "Eles cobrem <b>todas as 4 combinações</b> de \\((x,y)\\) com \\(z=0\\). No mapa, isso é um bloco de 4 células — só \\(z\\) é constante (=0).",
+        "Logo a mínima é \\(F=\\overline{z}\\) \\(\\Rightarrow\\) (a) ok; e \\(F=1\\) sse \\(z=0\\) \\(\\Rightarrow\\) (b) ok.",
+        "\\(F(1,1,0)\\): \\(z=0\\Rightarrow F=1\\) \\(\\Rightarrow\\) (d) ok.",
+        "<b>(c) falsa:</b> \\(\\overline{y}\\,\\overline{z}\\) cobre só metade (os de \\(y=0\\)); não é a função toda.",
+        "<b>(e) falsa:</b> \\(F(0,0,1)\\) tem \\(z=1\\Rightarrow F=0\\).",
+        "<b>Resposta: a, b, d.</b>"]},
+
+  {tag:"Dualidade",
+   enun:"Marque as alternativas que apresentam corretamente o <b>dual</b>.",
+   alts:["O dual de \\((x+y)z\\) é \\(xy+z\\).",
+         "O dual de \\(\\overline{x}\\,\\overline{y}\\) é \\(\\overline{x}+\\overline{y}\\).",
+         "O dual de \\(x+0\\) é \\(x\\cdot1\\).",
+         "O dual de \\(x+y\\) é \\(x+y\\).",
+         "O dual de \\(1\\) é \\(1\\)."],
+   correct:[0,1,2],
+   sol:["<b>Regra:</b> troca \\(+\\leftrightarrow\\cdot\\) e \\(0\\leftrightarrow1\\); complementos permanecem.",
+        "(a) \\((x+y)z\\): o \\(+\\) interno vira \\(\\cdot\\), o \\(\\cdot\\) externo vira \\(+\\): \\((xy)+z=xy+z\\) \\(\\Rightarrow\\) ok.",
+        "(b) \\(\\overline{x}\\,\\overline{y}\\): o \\(\\cdot\\) vira \\(+\\), complementos ficam: \\(\\overline{x}+\\overline{y}\\) \\(\\Rightarrow\\) ok.",
+        "(c) \\(x+0\\): o \\(+\\) vira \\(\\cdot\\), o \\(0\\) vira \\(1\\): \\(x\\cdot1\\) \\(\\Rightarrow\\) ok.",
+        "<b>(d) falsa:</b> o dual de \\(x+y\\) é \\(x\\cdot y=xy\\), não \\(x+y\\).",
+        "<b>(e) falsa:</b> o dual de \\(1\\) é \\(0\\).",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Circuito lógico",
+   enun:"Circuito: \\(x\\) e \\(y\\) entram em uma porta OR; a saída e a variável \\(z\\) entram em uma porta AND. Marque as corretas (saída).",
+   alts:["\\((x+y)z\\).",
+         "\\((x+y)+z\\).",
+         "\\(xy\\cdot z\\).",
+         "\\((x+y)z=xz+yz\\).",
+         "\\(x+yz\\)."],
+   correct:[0,3],
+   sol:["<b>Propague:</b> porta OR de \\(x,y\\) produz \\(x+y\\).",
+        "Porta AND dessa saída com \\(z\\): \\((x+y)\\cdot z=(x+y)z\\) \\(\\Rightarrow\\) (a) ok.",
+        "<b>Distributiva:</b> \\((x+y)z=xz+yz\\) \\(\\Rightarrow\\) (d) ok (forma equivalente).",
+        "<b>(b) falsa:</b> a segunda porta é AND (\\(\\cdot\\)), não OR.",
+        "<b>(c) falsa:</b> a primeira porta é OR (\\(x+y\\)), não AND (\\(xy\\)).",
+        "<b>(e) falsa:</b> \\(x+yz\\) é uma associação diferente das portas dadas.",
+        "<b>Resposta: a, d.</b>"]},
+
+  {tag:"Igualdade de funções",
+   enun:"Sejam \\(F_1(x,y,z)=xy+\\overline{x}z+yz\\) e \\(F_2(x,y,z)=xy+\\overline{x}z\\). Marque as corretas.",
+   alts:["\\(F_1=F_2\\) para todo \\(x,y,z\\in\\{0,1\\}\\).",
+         "\\(F_1(0,1,1)=1\\) e \\(F_2(0,1,1)=1\\).",
+         "\\(F_1(1,1,0)=1\\) e \\(F_2(1,1,0)=1\\).",
+         "\\(F_1(0,0,0)=1\\).",
+         "\\(F_1(1,0,0)=1\\)."],
+   correct:[0,1,2],
+   sol:["<b>Teorema do consenso:</b> \\(xy+\\overline{x}z+yz=xy+\\overline{x}z\\). O termo \\(yz\\) é o \"consenso\" de \\(xy\\) e \\(\\overline{x}z\\) e é redundante. Logo \\(F_1=F_2\\) \\(\\Rightarrow\\) (a) ok.",
+        "<b>Confira (b):</b> \\(F_2(0,1,1)=0\\cdot1+\\overline{0}\\cdot1=0+1=1\\); \\(F_1\\) também \\(=1\\). Ok.",
+        "<b>Confira (c):</b> \\(F_2(1,1,0)=1\\cdot1+\\overline{1}\\cdot0=1+0=1\\); \\(F_1\\) também. Ok.",
+        "<b>(d) falsa:</b> \\(F_1(0,0,0)=0+0+0=0\\) (não 1).",
+        "<b>(e) falsa:</b> \\(F_1(1,0,0)=1\\cdot0+\\overline{1}\\cdot0+0\\cdot0=0\\) (não 1).",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Contagem",
+   enun:"Em um torneio eliminatório com \\(n\\) participantes (\\(n\\) potência de 2), marque as corretas.",
+   alts:["O número de rodadas é \\(\\log_2 n\\).",
+         "O número total de partidas é \\(n-1\\).",
+         "O número de rodadas é \\(n/2\\).",
+         "Com 16 participantes há 4 rodadas.",
+         "Com 16 participantes há 8 rodadas."],
+   correct:[0,1,3],
+   sol:["<b>Rodadas:</b> a cada rodada metade dos jogadores é eliminada, então o número de participantes cai \\(n\\to n/2\\to n/4\\to\\dots\\to1\\). O número de divisões por 2 até chegar a 1 é \\(\\log_2 n\\) \\(\\Rightarrow\\) (a) ok.",
+        "Com \\(n=16\\): \\(16\\to8\\to4\\to2\\to1\\) são \\(\\log_2 16=4\\) rodadas \\(\\Rightarrow\\) (d) ok; logo (e) (8 rodadas) é falsa.",
+        "<b>Partidas:</b> cada partida elimina exatamente 1 jogador, e precisamos eliminar \\(n-1\\) (todos menos o campeão), logo há \\(n-1\\) partidas \\(\\Rightarrow\\) (b) ok.",
+        "<b>(c) falsa:</b> \\(n/2\\) é o número de partidas da <b>primeira</b> rodada, não o total de rodadas.",
+        "<b>Resposta: a, b, d.</b>"]}
+ ]
+},
+{
+ nome:"Simulado 3",
+ questoes:[
+  {tag:"Indução fraca",
+   enun:"Seja \\(P(n)\\): \\(1^3+2^3+\\dots+n^3=\\left(\\dfrac{n(n+1)}{2}\\right)^2\\), para \\(n\\ge1\\). Prove por indução. Marque as corretas.",
+   alts:["\\(P(1)\\): \\(1=\\left(\\frac{1\\cdot2}{2}\\right)^2=1\\), verdadeiro.",
+         "A hipótese é \\(1^3+\\dots+k^3=\\left(\\frac{k(k+1)}{2}\\right)^2\\).",
+         "No passo: \\(\\left(\\frac{k(k+1)}{2}\\right)^2+(k+1)^3=\\left(\\frac{(k+1)(k+2)}{2}\\right)^2\\).",
+         "O caso base desta prova é \\(P(2)\\).",
+         "A soma dos cubos é sempre um número primo."],
+   correct:[0,1,2],
+   sol:["<b>Base \\(P(1)\\):</b> esquerdo \\(=1^3=1\\); direito \\(=\\left(\\frac{1\\cdot2}{2}\\right)^2=1^2=1\\). Iguais \\(\\Rightarrow\\) (a) ok. A indução começa em \\(n=1\\), então (d) (base \\(P(2)\\)) é <b>falsa</b>.",
+        "<b>HI:</b> \\(1^3+\\dots+k^3=\\left(\\frac{k(k+1)}{2}\\right)^2\\) \\(\\Rightarrow\\) (b) ok.",
+        "<b>Passo:</b> some \\((k+1)^3\\): \\(\\left(\\frac{k(k+1)}{2}\\right)^2+(k+1)^3\\). Ponha \\((k+1)^2\\) em evidência: \\((k+1)^2\\left[\\frac{k^2}{4}+(k+1)\\right]=(k+1)^2\\cdot\\frac{k^2+4k+4}{4}\\).",
+        "Mas \\(k^2+4k+4=(k+2)^2\\), então fica \\((k+1)^2\\cdot\\frac{(k+2)^2}{4}=\\left(\\frac{(k+1)(k+2)}{2}\\right)^2\\). É \\(P(k+1)\\) \\(\\Rightarrow\\) (c) ok.",
+        "<b>(e) falsa:</b> a soma dos cubos é um quadrado perfeito (\\(\\left(\\tfrac{n(n+1)}{2}\\right)^2\\)), logo quase nunca primo.",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Indução forte · Fibonacci",
+   enun:"Os números de Fibonacci são \\(f_0=0\\), \\(f_1=1\\), \\(f_n=f_{n-1}+f_{n-2}\\). Prove por indução forte que \\(f_n<2^n\\) para \\(n\\ge1\\). Marque as corretas.",
+   alts:["São necessários dois casos base (\\(P(1)\\) e \\(P(2)\\)), pois o passo usa os dois termos anteriores.",
+         "A hipótese (forte) é \\(f_j<2^j\\) para todo \\(j\\le k\\).",
+         "No passo: \\(f_{k+1}=f_k+f_{k-1}<2^k+2^{k-1}<2^{k+1}\\).",
+         "Basta um único caso base.",
+         "No passo usamos \\(f_{k+1}=f_k\\cdot f_{k-1}\\)."],
+   correct:[0,1,2],
+   sol:["<b>Por que indução forte?</b> A recorrência usa os <b>dois</b> termos anteriores (\\(f_k\\) e \\(f_{k-1}\\)), então a hipótese precisa valer para vários valores menores, não só \\(k\\).",
+        "<b>Casos base:</b> precisamos de dois, \\(f_1=1<2^1=2\\) e \\(f_2=1<2^2=4\\), para que o passo possa usar \\(f_k\\) e \\(f_{k-1}\\) \\(\\Rightarrow\\) (a) ok; logo (d) é falsa.",
+        "<b>HI forte:</b> \\(f_j<2^j\\) para todo \\(j\\le k\\) \\(\\Rightarrow\\) (b) ok.",
+        "<b>Passo:</b> \\(f_{k+1}=f_k+f_{k-1}\\). Pela HI, \\(f_k<2^k\\) e \\(f_{k-1}<2^{k-1}\\), então \\(f_{k+1}<2^k+2^{k-1}\\).",
+        "E \\(2^k+2^{k-1}<2^k+2^k=2\\cdot2^k=2^{k+1}\\). Logo \\(f_{k+1}<2^{k+1}\\) \\(\\Rightarrow\\) (c) ok.",
+        "<b>(e) falsa:</b> Fibonacci é uma <b>soma</b> dos dois anteriores, não um produto.",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Indução · fatorial",
+   enun:"Prove por indução que \\(n!\\ge 2^{\\,n-1}\\) para todo inteiro \\(n\\ge1\\). Marque as corretas.",
+   alts:["Caso base \\(n=1\\): \\(1!\\ge 2^0=1\\).",
+         "A hipótese de indução é \\(k!\\ge 2^{\\,k-1}\\).",
+         "No passo: \\((k+1)!=(k+1)\\,k!\\ge(k+1)2^{\\,k-1}\\ge2\\cdot2^{\\,k-1}=2^{\\,k}\\).",
+         "A desigualdade só vale para \\(n\\) par.",
+         "No passo: \\((k+1)!=k!+(k+1)\\)."],
+   correct:[0,1,2],
+   sol:["<b>Base \\(n=1\\):</b> \\(1!=1\\) e \\(2^{0}=1\\), então \\(1\\ge1\\) \\(\\Rightarrow\\) (a) ok.",
+        "<b>HI:</b> \\(k!\\ge2^{k-1}\\) \\(\\Rightarrow\\) (b) ok.",
+        "<b>Passo — use a definição do fatorial:</b> \\((k+1)!=(k+1)\\cdot k!\\). Pela HI, \\(k!\\ge2^{k-1}\\), logo \\((k+1)!\\ge(k+1)\\,2^{k-1}\\).",
+        "Como \\(k\\ge1\\), temos \\(k+1\\ge2\\), então \\((k+1)2^{k-1}\\ge2\\cdot2^{k-1}=2^{k}\\). Isso é \\(2^{(k+1)-1}\\), exatamente \\(P(k+1)\\) \\(\\Rightarrow\\) (c) ok.",
+        "<b>(e) falsa:</b> \\((k+1)!=(k+1)\\cdot k!\\) é um <b>produto</b>, não a soma \\(k!+(k+1)\\).",
+        "<b>(d) falsa:</b> vale para todo \\(n\\ge1\\) (ex.: \\(n=3\\): \\(6\\ge4\\)).",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Função recursiva",
+   enun:"Considere \\(g(0)=0\\) e \\(g(n)=g(n-1)+n\\) para \\(n\\ge1\\). Marque as corretas.",
+   alts:["\\(g(3)=6\\).","\\(g(n)=\\frac{n(n+1)}{2}\\).","\\(g(4)=10\\).","\\(g(n)=n^2\\).","\\(g(0)=1\\)."],
+   correct:[0,1,2],
+   sol:["<b>Calcule:</b> \\(g(0)=0\\); \\(g(1)=0+1=1\\); \\(g(2)=1+2=3\\); \\(g(3)=3+3=6\\); \\(g(4)=6+4=10\\).",
+        "\\(g(3)=6\\) \\(\\Rightarrow\\) (a) ok; \\(g(4)=10\\) \\(\\Rightarrow\\) (c) ok.",
+        "<b>Padrão:</b> \\(g(n)=1+2+\\dots+n=\\frac{n(n+1)}{2}\\) (números triangulares) \\(\\Rightarrow\\) (b) ok.",
+        "<b>(d) falsa:</b> \\(n^2\\) daria \\(g(3)=9\\), mas é 6.",
+        "<b>(e) falsa:</b> o caso base é \\(g(0)=0\\).",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Algoritmo recursivo",
+   enun:"Algoritmo <code>fat(n)</code>: se \\(n=0\\) retorna \\(1\\); senão retorna \\(n\\cdot\\texttt{fat}(n-1)\\). Marque as corretas.",
+   alts:["\\(\\texttt{fat}(4)=24\\).",
+         "O caso base é \\(n=0\\), retornando 1.",
+         "Para calcular \\(\\texttt{fat}(n)\\) ocorrem \\(n+1\\) chamadas (de \\(n\\) até \\(0\\)).",
+         "\\(\\texttt{fat}(0)=0\\).",
+         "O algoritmo retorna \\(2^n\\)."],
+   correct:[0,1,2],
+   sol:["<b>O que faz:</b> é o fatorial \\(n!=n\\cdot(n-1)\\cdots1\\).",
+        "<b>Simule \\(\\texttt{fat}(4)\\):</b> \\(4\\cdot\\texttt{fat}(3)=4\\cdot(3\\cdot\\texttt{fat}(2))=4\\cdot3\\cdot(2\\cdot\\texttt{fat}(1))=4\\cdot3\\cdot2\\cdot(1\\cdot\\texttt{fat}(0))=4\\cdot3\\cdot2\\cdot1\\cdot1=24\\) \\(\\Rightarrow\\) (a) ok.",
+        "<b>Caso base:</b> \\(n=0\\) retorna 1 \\(\\Rightarrow\\) (b) ok; logo (d) (\\(=0\\)) é falsa.",
+        "<b>Chamadas:</b> \\(\\texttt{fat}(4),\\texttt{fat}(3),\\texttt{fat}(2),\\texttt{fat}(1),\\texttt{fat}(0)\\) = 5 = \\(n+1\\) \\(\\Rightarrow\\) (c) ok.",
+        "<b>(e) falsa:</b> \\(2^n\\) daria \\(2^4=16\\), mas \\(\\texttt{fat}(4)=24\\). É fatorial, não exponencial de base 2.",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Conjunto recursivo",
+   enun:"Seja \\(S\\): \\((1,1)\\in S\\); se \\((a,b)\\in S\\) então \\((a+2,b+2)\\in S\\). Marque as corretas.",
+   alts:["\\(S=\\{(a,a)\\mid a\\text{ é inteiro positivo ímpar}\\}\\).",
+         "\\((5,5)\\in S\\).",
+         "\\((2,2)\\in S\\).",
+         "Em todo \\((a,b)\\in S\\) vale \\(a=b\\).",
+         "\\((3,5)\\in S\\)."],
+   correct:[0,1,3],
+   sol:["<b>Gere:</b> \\((1,1)\\to(3,3)\\to(5,5)\\to(7,7)\\to\\dots\\) (soma 2 em ambas as coordenadas).",
+        "Como começamos em \\((1,1)\\) e somamos 2 sempre nos dois, \\(a\\) e \\(b\\) crescem juntos: \\(a=b\\) sempre \\(\\Rightarrow\\) (d) ok.",
+        "E \\(a\\) parte de 1 (ímpar) somando 2: permanece ímpar. Logo \\(S=\\{(a,a)\\mid a\\text{ ímpar}\\ge1\\}\\) \\(\\Rightarrow\\) (a) ok; \\((5,5)\\) está \\(\\Rightarrow\\) (b) ok.",
+        "<b>(c) falsa:</b> \\((2,2)\\) tem \\(a=2\\) par; a sequência pula os pares (1,3,5,...).",
+        "<b>(e) falsa:</b> \\((3,5)\\) tem \\(a\\neq b\\), mas em \\(S\\) sempre \\(a=b\\).",
+        "<b>Resposta: a, b, d.</b>"]},
+
+  {tag:"Conjunto recursivo",
+   enun:"Seja \\(S\\): \\(2\\in S\\); se \\(x\\in S\\) então \\(x+3\\in S\\). Marque as corretas.",
+   alts:["\\(S=\\{x\\in\\mathbb{Z}^+\\mid x\\text{ tem resto }2\\text{ na divisão por }3\\}\\).",
+         "\\(11\\in S\\).",
+         "\\(S=\\{x\\in\\mathbb{Z}^+\\mid x\\text{ é divisível por }2\\}\\).",
+         "\\(8\\in S\\).",
+         "\\(S=\\{x\\in\\mathbb{Z}^+\\mid x\\text{ tem resto }3\\text{ na divisão por }2\\}\\)."],
+   correct:[0,1,3],
+   sol:["<b>Gere:</b> \\(2\\to5\\to8\\to11\\to14\\to\\dots\\) (soma 3).",
+        "Todos deixam resto \\(2\\) na divisão por 3 (\\(2\\equiv2\\), \\(5\\equiv2\\), \\(8\\equiv2\\) mod 3) \\(\\Rightarrow\\) (a) ok.",
+        "\\(8\\) e \\(11\\) aparecem \\(\\Rightarrow\\) (b) e (d) ok.",
+        "<b>(c) falsa:</b> \\(5\\in S\\) não é divisível por 2.",
+        "<b>(e) falsa:</b> resto na divisão por 2 só pode ser 0 ou 1; \"resto 3\" não existe.",
+        "<b>Resposta: a, b, d.</b>"]},
+
+  {tag:"Função booleana",
+   enun:"Considere \\(F(x,y,z)=xy+\\overline{z}\\). Marque as corretas.",
+   alts:["\\(F(0,0,0)=1\\).","\\(F(1,1,1)=1\\).","\\(F(0,0,1)=1\\).","\\(F(1,1,0)=1\\).","\\(F(1,0,1)=1\\)."],
+   correct:[0,1,3],
+   sol:["<b>Forma:</b> \\(F=xy+\\overline{z}\\) — é 1 se (\\(x=1\\) e \\(y=1\\)) ou se \\(z=0\\).",
+        "\\(F(0,0,0)=0\\cdot0+\\overline{0}=0+1=1\\) (porque \\(z=0\\)) \\(\\Rightarrow\\) (a) ok.",
+        "\\(F(1,1,1)=1\\cdot1+\\overline{1}=1+0=1\\) (porque \\(xy=1\\)) \\(\\Rightarrow\\) (b) ok.",
+        "\\(F(1,1,0)=1\\cdot1+\\overline{0}=1+1=1\\) \\(\\Rightarrow\\) (d) ok.",
+        "<b>(c) falsa:</b> \\(F(0,0,1)=0\\cdot0+\\overline{1}=0+0=0\\).",
+        "<b>(e) falsa:</b> \\(F(1,0,1)=1\\cdot0+\\overline{1}=0+0=0\\).",
+        "<b>Resposta: a, b, d.</b>"]},
+
+  {tag:"Mapa de Karnaugh",
+   enun:"Considere \\(F(x,y,z)=\\overline{x}\\,\\overline{y}z+\\overline{x}yz+x\\,\\overline{y}z+xyz\\). Marque as corretas.",
+   alts:["A expressão mínima de \\(F\\) é \\(z\\).",
+         "\\(F\\) vale 1 exatamente quando \\(z=1\\).",
+         "A expressão mínima de \\(F\\) é \\(xz\\).",
+         "\\(F(1,1,1)=1\\).",
+         "\\(F(0,0,0)=1\\)."],
+   correct:[0,1,3],
+   sol:["<b>Observe os 4 minitermos:</b> todos têm o fator \\(z\\) (\\(z=1\\)). E cobrem todas as combinações de \\((x,y)\\).",
+        "No mapa, isso forma um bloco de 4 células onde só \\(z\\) é constante (=1). Logo a mínima é \\(F=z\\) \\(\\Rightarrow\\) (a) ok; e \\(F=1\\) sse \\(z=1\\) \\(\\Rightarrow\\) (b) ok.",
+        "\\(F(1,1,1)\\): \\(z=1\\Rightarrow F=1\\) \\(\\Rightarrow\\) (d) ok.",
+        "<b>(c) falsa:</b> \\(xz\\) cobriria só os de \\(x=1\\); deixa de fora \\(\\overline{x}\\dots z\\).",
+        "<b>(e) falsa:</b> \\(F(0,0,0)\\) tem \\(z=0\\Rightarrow F=0\\).",
+        "<b>Resposta: a, b, d.</b>"]},
+
+  {tag:"Dualidade",
+   enun:"Marque as alternativas que apresentam corretamente o <b>dual</b>.",
+   alts:["O dual de \\(xyz\\) é \\(x+y+z\\).",
+         "O dual de \\(x+y+z\\) é \\(xyz\\).",
+         "O dual de \\(\\overline{x}y+z\\) é \\((\\overline{x}+y)z\\).",
+         "O dual de \\(x\\cdot0\\) é \\(x\\cdot1\\).",
+         "O dual de \\(xy\\) é \\(x+y\\)."],
+   correct:[0,1,2,4],
+   sol:["<b>Regra:</b> troca \\(+\\leftrightarrow\\cdot\\) e \\(0\\leftrightarrow1\\); complementos ficam.",
+        "(a) \\(xyz\\): todos os \\(\\cdot\\) viram \\(+\\): \\(x+y+z\\) \\(\\Rightarrow\\) ok.",
+        "(b) \\(x+y+z\\): todos os \\(+\\) viram \\(\\cdot\\): \\(xyz\\) \\(\\Rightarrow\\) ok.",
+        "(c) \\(\\overline{x}y+z\\): o \\(\\cdot\\) interno (\\(\\overline{x}y\\)) vira \\(+\\) e o \\(+\\) externo vira \\(\\cdot\\): \\((\\overline{x}+y)z\\) \\(\\Rightarrow\\) ok.",
+        "(e) \\(xy\\): o \\(\\cdot\\) vira \\(+\\): \\(x+y\\) \\(\\Rightarrow\\) ok.",
+        "<b>(d) falsa:</b> o \\(0\\) deve virar \\(1\\) e o \\(\\cdot\\) virar \\(+\\): o dual de \\(x\\cdot0\\) é \\(x+1\\), não \\(x\\cdot1\\).",
+        "<b>Resposta: a, b, c, e.</b>"]},
+
+  {tag:"Circuito lógico",
+   enun:"Circuito: \\(x\\) e \\(y\\) entram em uma porta AND; \\(x\\) e \\(z\\) entram em outra porta AND; as duas saídas entram em uma porta OR. Marque as corretas (saída).",
+   alts:["\\(xy+xz\\).",
+         "\\(xy+xz=x(y+z)\\).",
+         "\\((x+y)(x+z)\\).",
+         "\\(x+yz\\).",
+         "\\(xy\\cdot xz\\)."],
+   correct:[0,1],
+   sol:["<b>Propague:</b> primeira AND → \\(xy\\); segunda AND → \\(xz\\).",
+        "A porta OR final soma as duas: \\(xy+xz\\) \\(\\Rightarrow\\) (a) ok.",
+        "<b>Fatorando \\(x\\):</b> \\(xy+xz=x(y+z)\\) \\(\\Rightarrow\\) (b) ok (forma equivalente).",
+        "<b>(c) falsa:</b> \\((x+y)(x+z)=x+yz\\) (distributiva) — é outra função.",
+        "<b>(d) falsa:</b> mesma coisa que (c); diferente de \\(x(y+z)\\).",
+        "<b>(e) falsa:</b> a porta final é OR (\\(+\\)), não AND (\\(\\cdot\\)).",
+        "<b>Resposta: a, b.</b>"]},
+
+  {tag:"Igualdade · De Morgan",
+   enun:"Sejam \\(F_1(x,y)=\\overline{x+y}\\) e \\(F_2(x,y)=\\overline{x}\\,\\overline{y}\\). Marque as corretas.",
+   alts:["\\(F_1=F_2\\) para todo \\(x,y\\) (Lei de De Morgan).",
+         "\\(F_1(0,0)=1\\) e \\(F_2(0,0)=1\\).",
+         "\\(F_1(1,0)=0\\) e \\(F_2(1,0)=0\\).",
+         "\\(F_1(0,0)=0\\).",
+         "\\(F_1(1,1)=1\\)."],
+   correct:[0,1,2],
+   sol:["<b>De Morgan:</b> \\(\\overline{x+y}=\\overline{x}\\cdot\\overline{y}\\). Logo \\(F_1=F_2\\) sempre \\(\\Rightarrow\\) (a) ok.",
+        "<b>(b):</b> \\(F_1(0,0)=\\overline{0+0}=\\overline{0}=1\\); \\(F_2(0,0)=\\overline{0}\\,\\overline{0}=1\\cdot1=1\\). Ok.",
+        "<b>(c):</b> \\(F_1(1,0)=\\overline{1+0}=\\overline{1}=0\\); \\(F_2(1,0)=\\overline{1}\\,\\overline{0}=0\\cdot1=0\\). Ok.",
+        "<b>(d) falsa:</b> contradiz (b): \\(F_1(0,0)=1\\), não 0.",
+        "<b>(e) falsa:</b> \\(F_1(1,1)=\\overline{1+1}=\\overline{1}=0\\), não 1.",
+        "<b>Resposta: a, b, c.</b>"]},
+
+  {tag:"Cardinalidade",
+   enun:"Sobre cardinalidade e enumerabilidade, marque as corretas.",
+   alts:["Todo conjunto finito é enumerável.",
+         "A união de dois conjuntos enumeráveis é enumerável.",
+         "O conjunto dos números reais \\(\\mathbb{R}\\) é enumerável.",
+         "Se existe uma injeção de \\(A\\) em \\(B\\) e uma de \\(B\\) em \\(A\\), então \\(|A|=|B|\\) (Schröder–Bernstein).",
+         "Todo conjunto infinito é não-enumerável."],
+   correct:[0,1,3],
+   sol:["<b>(a)</b> Por definição, \"enumerável\" inclui os finitos (são contáveis trivialmente) \\(\\Rightarrow\\) ok.",
+        "<b>(b)</b> Se \\(A=\\{a_1,a_2,\\dots\\}\\) e \\(B=\\{b_1,b_2,\\dots\\}\\), intercale: \\(a_1,b_1,a_2,b_2,\\dots\\) — a união continua listável \\(\\Rightarrow\\) ok.",
+        "<b>(d)</b> É exatamente o enunciado do Teorema de Schröder–Bernstein: duas injeções (uma em cada sentido) garantem uma bijeção \\(\\Rightarrow\\) ok.",
+        "<b>(c) falsa:</b> \\(\\mathbb{R}\\) é <b>não-enumerável</b> (diagonalização de Cantor).",
+        "<b>(e) falsa:</b> existem infinitos enumeráveis — \\(\\mathbb{Z}\\), \\(\\mathbb{Q}\\) são infinitos e enumeráveis. \"Infinito\" \\(\\neq\\) \"não-enumerável\".",
+        "<b>Resposta: a, b, d.</b>"]}
+ ]
+},
+{
+ nome:"Prova 3 — 2021/2 (original)",
+ questoes:[
+  {tag:"Indução forte",
+   enun:"Seja \\(P(n)\\) a afirmação de que \"uma postagem de \\(n\\) centavos pode ser formada utilizando apenas selos de 3 e de 5 centavos\", para todo inteiro \\(n\\ge8\\). Prove por indução forte que \\(P(n)\\) é verdadeira. Marque as corretas.",
+   alts:["A hipótese de indução é que \\(P(i)\\) vale para todo \\(i\\) entre 8 e \\(k\\), ou seja, \\(P(8)\\wedge P(9)\\wedge\\dots\\wedge P(k)\\).",
+         "O passo indutivo é correto, já que, pela hipótese, para obter uma postagem de \\((k+1)\\) centavos (com \\(k\\ge9\\)), basta adicionar um selo de 3 centavos à postagem usada para \\((k-1)\\) centavos.",
+         "O passo indutivo é correto, já que, pela hipótese, para obter uma postagem de \\((k+2)\\) centavos (com \\(k\\ge9\\)), basta adicionar um selo de 3 centavos à postagem usada para \\((k-1)\\) centavos.",
+         "No passo indutivo precisamos demonstrar que \\([P(8)\\wedge P(9)\\wedge\\dots\\wedge P(k)]\\to P(k+1)\\).",
+         "Caso base: \\(P(8)\\) é verdadeiro porque podemos completar 8 centavos juntando um selo de 3 e um de 5 centavos (e isso já encerra o caso base)."],
+   correct:[0,3],
+   sol:["<b>Gabarito oficial: a, d.</b>",
+        "<b>Hipótese forte (a):</b> supomos \\(P(i)\\) verdadeira para <i>todo</i> \\(i\\) de 8 até \\(k\\): \\(P(8)\\wedge\\dots\\wedge P(k)\\). Correto.",
+        "<b>O que provar (d):</b> o passo é mostrar \\([P(8)\\wedge\\dots\\wedge P(k)]\\to P(k+1)\\). Correto.",
+        "<b>(b) falsa:</b> adicionar um selo de 3 à postagem de \\((k-1)\\) dá \\((k-1)+3=k+2\\), não \\(k+1\\). A aritmética não fecha.",
+        "<b>(c) falsa:</b> mesmo que \\((k-1)+3=k+2\\) seja verdade, no passo precisamos provar \\(P(k+1)\\) e não \\(P(k+2)\\).",
+        "<b>(e) falsa:</b> o caso base não se encerra só com \\(P(8)\\). Como o passo recua 2 (parte de \\(k-2\\)), precisamos também de \\(P(9)\\) e \\(P(10)\\)."]},
+
+  {tag:"Indução fraca",
+   enun:"Seja \\(P(n)\\) a afirmação de que \\(1^2+2^2+\\dots+n^2=\\dfrac{n(n+1)(2n+1)}{6}\\) para o inteiro positivo \\(n\\). Prove por indução que \\(P(n)\\) é verdadeira. Marque as corretas.",
+   alts:["\\(P(1)\\) afirma que \\(1^2=\\frac{1(1+1)(2\\cdot1+1)}{6}=\\frac{1(2)(3)}{6}\\); é verdadeiro pois ambos os lados valem 1.",
+         "O passo é correto, pois pela hipótese \\(1^2+2^2+\\dots+k^2+(k+1)^2=\\frac{k(k+1)(2k+1)}{6}\\).",
+         "A hipótese de indução é que \\(P(k)\\) vale para um inteiro positivo qualquer, ou seja, \\(1^2+2^2+\\dots+k^2=\\frac{k(k+1)(2k+1)}{6}\\).",
+         "No passo precisamos demonstrar que \\(1^2+2^2+\\dots+k^2+(k+1)^2=\\frac{(k+1)(k+2)(2k+3)}{6}\\).",
+         "O passo é correto, pois pela hipótese \\(1^2+\\dots+k^2+(k+1)^2=\\frac{(k+1)(k+2)(2k+3)}{6}+(k+1)^2\\)."],
+   correct:[0,2,3],
+   sol:["<b>Gabarito oficial: a, c, d.</b>",
+        "<b>(a):</b> base \\(P(1)\\): \\(1^2=1\\) e \\(\\frac{1\\cdot2\\cdot3}{6}=1\\). Correto.",
+        "<b>(c):</b> hipótese é exatamente \\(1^2+\\dots+k^2=\\frac{k(k+1)(2k+1)}{6}\\). Correto.",
+        "<b>(d):</b> o alvo do passo é \\(P(k+1)\\): a soma até \\((k+1)^2\\) deve dar \\(\\frac{(k+1)(k+2)(2k+3)}{6}\\). Correto.",
+        "<b>(b) falsa:</b> ela iguala a soma <i>incluindo</i> \\((k+1)^2\\) a \\(\\frac{k(k+1)(2k+1)}{6}\\) — esse valor é a soma até \\(k^2\\), sem o termo \\((k+1)^2\\).",
+        "<b>(e) falsa:</b> mistura termos: somar \\((k+1)^2\\) ao resultado já final \\(\\frac{(k+1)(k+2)(2k+3)}{6}\\) está errado."]},
+
+  {tag:"Indução · De Morgan",
+   enun:"Seja \\(P(n)\\) a afirmação de que \\(\\overline{p_1\\vee p_2\\vee\\dots\\vee p_n}=\\overline{p_1}\\wedge\\overline{p_2}\\wedge\\dots\\wedge\\overline{p_n}\\) para todo inteiro positivo \\(n\\). Prove por indução. Marque as corretas.",
+   alts:["O passo é correto, pois pela hipótese de indução \\(\\overline{p_1\\vee\\dots\\vee p_k\\vee p_{k+1}}=\\overline{p_1\\vee\\dots\\vee p_k}\\wedge\\overline{p_{k+1}}\\).",
+         "O passo é correto, pois pela hipótese e Lei de De Morgan \\(\\overline{p_1\\vee\\dots\\vee p_k\\vee p_{k+1}}=\\overline{p_1}\\wedge\\overline{p_2}\\wedge\\dots\\wedge\\overline{p_k}\\wedge\\overline{p_{k+1}}\\).",
+         "No passo precisamos demonstrar que \\(\\overline{p_1\\vee\\dots\\vee p_k\\vee p_{k+1}}=\\overline{p_1}\\wedge\\dots\\wedge\\overline{p_k}\\wedge\\overline{p_{k+1}}\\).",
+         "Caso base: \\(P(1)\\) é verdadeiro porque \\(\\overline{p_1}=\\overline{p_1}\\).",
+         "A hipótese de indução é \\(P(k)\\): \\(\\overline{p_1\\vee\\dots\\vee p_k\\vee p_{k+1}}=\\overline{p_1\\vee\\dots\\vee p_k}\\wedge\\overline{p_{k+1}}\\)."],
+   correct:[1,2,3],
+   sol:["<b>Gabarito oficial: b, c, d.</b>",
+        "<b>(d):</b> base \\(P(1)\\): \\(\\overline{p_1}=\\overline{p_1}\\), trivial. Correto.",
+        "<b>(c):</b> o alvo do passo é \\(P(k+1)\\): \\(\\overline{p_1\\vee\\dots\\vee p_{k+1}}=\\overline{p_1}\\wedge\\dots\\wedge\\overline{p_{k+1}}\\). Correto.",
+        "<b>(b):</b> tratando \\(p_1\\vee\\dots\\vee p_k\\) como bloco \\(Q\\): De Morgan dá \\(\\overline{Q\\vee p_{k+1}}=\\overline{Q}\\wedge\\overline{p_{k+1}}\\), e pela HI \\(\\overline{Q}=\\overline{p_1}\\wedge\\dots\\wedge\\overline{p_k}\\). Junta tudo em conjunção. Correto.",
+        "<b>(a) falsa:</b> o passo \\(\\overline{Q\\vee p_{k+1}}=\\overline{Q}\\wedge\\overline{p_{k+1}}\\) vem da <b>Lei de De Morgan</b>, não \"da hipótese de indução\" — a justificativa está errada.",
+        "<b>(e) falsa:</b> a hipótese deve ser sobre \\(P(k)\\) (até \\(p_k\\)); aqui ela já inclui \\(p_{k+1}\\), o que não é a HI."]},
+
+  {tag:"Função recursiva",
+   enun:"Dadas strings \\(x\\) e \\(y\\), seja \\(x\\cdot y\\) a concatenação. Considere: \\(f(s)=\\lambda\\) se \\(s\\) é vazia; \\(f(s)=y\\cdot f(x)\\) se \\(s=x\\cdot y\\), onde \\(y\\) contém um único caractere. Marque as corretas.",
+   alts:["\\(f(s)\\) retorna o <i>reverse</i> (inverso) de uma string \\(s\\).",
+         "\\(f(s)\\) retorna uma string palíndromo (igual ao seu reverse).",
+         "\\(f(s)\\) retorna uma string igual a \\(s\\).",
+         "\\(f(s)\\) retorna a concatenação de \\(s\\) com ela mesma.",
+         "\\(f(s)\\) retorna uma permutação qualquer de \\(s\\)."],
+   correct:[0],
+   sol:["<b>Gabarito oficial: a.</b>",
+        "<b>Simule com \\(s=\\texttt{ab}\\):</b> aqui o último caractere é \\(y=\\texttt{b}\\) e \\(x=\\texttt{a}\\). Então \\(f(\\texttt{ab})=\\texttt{b}\\cdot f(\\texttt{a})\\).",
+        "\\(f(\\texttt{a})=\\texttt{a}\\cdot f(\\lambda)=\\texttt{a}\\cdot\\lambda=\\texttt{a}\\).",
+        "Logo \\(f(\\texttt{ab})=\\texttt{b}\\cdot\\texttt{a}=\\texttt{ba}\\): a string foi <b>invertida</b>. Confirma (a).",
+        "<b>Por que as outras falham:</b> não devolve a própria string (c), nem necessariamente um palíndromo (b) — \\(\\texttt{ab}\\to\\texttt{ba}\\neq\\texttt{ab}\\); não duplica (d) nem dá permutação arbitrária (e), e sim o reverse específico."]},
+
+  {tag:"Algoritmo recursivo",
+   enun:"Projete um algoritmo recursivo para o mínimo de um conjunto finito de inteiros: o mínimo de \\(n\\) inteiros é o menor entre o último da lista e o mínimo dos \\(n-1\\) primeiros. Pseudo-código: <code>menor(a₁,…,aₙ): if A then return B; else return C(D,E)</code>. Marque as corretas.",
+   alts:["\\(A=(n=1)\\), \\(B=a_n\\), \\(C=\\min()\\), \\(D=a_1\\), \\(E=\\texttt{menor}(a_1,\\dots,a_{n-1})\\).",
+         "Ao final da execução ocorrem \\(n\\) chamadas da função recursiva \\(\\texttt{menor}()\\).",
+         "\\(A=(n=1)\\), \\(B=a_1\\), \\(C=\\min()\\), \\(D=a_n\\), \\(E=\\texttt{menor}(a_1,\\dots,a_{n-1})\\).",
+         "\\(A=(n=1)\\), \\(B=a_n\\), \\(C=\\max()\\), \\(D=a_1\\), \\(E=\\texttt{menor}(a_2,\\dots,a_n)\\).",
+         "Ao final da execução ocorrem \\(\\log n\\) chamadas da função recursiva \\(\\texttt{menor}()\\)."],
+   correct:[1,2],
+   sol:["<b>Gabarito oficial: b, c.</b>",
+        "<b>(c):</b> o caso base é \\(n=1\\), devolvendo \\(a_1\\) (\\(B=a_1\\)). Na recursão usamos \\(C=\\min\\) entre \\(D=a_n\\) (o último) e \\(E=\\texttt{menor}(a_1,\\dots,a_{n-1})\\) (mínimo dos demais). Correto.",
+        "<b>(b):</b> cada chamada remove um elemento, de \\(n\\) até 1 → \\(n\\) chamadas (custo linear). Correto.",
+        "<b>(a) falsa:</b> troca \\(B\\) e \\(D\\) (o caso base deve devolver \\(a_1\\), e comparamos com \\(a_n\\)).",
+        "<b>(d) falsa:</b> usa \\(\\max\\) em vez de \\(\\min\\) (acharia o máximo).",
+        "<b>(e) falsa:</b> \\(\\log n\\) só vale para algoritmos que dividem ao meio; aqui é \\(n\\)."]},
+
+  {tag:"Conjunto recursivo",
+   enun:"Considere \\(S\\): \\((2,2)\\in S\\), \\((1,2)\\in S\\), \\((2,1)\\in S\\); e se \\((a,b)\\in S\\) então \\((a+2,b)\\in S\\) e \\((a,b+2)\\in S\\). Marque as corretas.",
+   alts:["\\(S=\\{(a,b)\\mid a,b\\in\\mathbb{Z}^+,\\ a\\text{ ou }b\\text{ é par, mas não ambos}\\}\\).",
+         "\\(S=\\{(a,b)\\mid a,b\\in\\mathbb{Z}^+,\\ a\\text{ ou }b\\text{ é par}\\}\\).",
+         "\\(S=\\{(a,b)\\mid a,b\\in\\mathbb{Z}^+,\\ a+b\\text{ é par}\\}\\).",
+         "\\(S=\\{(a,b)\\mid a,b\\in\\mathbb{Z}^+,\\ a+b\\text{ é ímpar}\\}\\).",
+         "\\(S=\\{(a,b)\\mid a,b\\in\\mathbb{Z}^+,\\ a\\text{ ou }b\\text{ é ímpar}\\}\\)."],
+   correct:[1],
+   sol:["<b>Gabarito oficial: b.</b>",
+        "<b>Observe as bases:</b> \\((2,2)\\) tem ambos pares; \\((1,2)\\) e \\((2,1)\\) têm exatamente um par. O passo soma 2 a uma coordenada, o que <b>preserva a paridade</b> de ambas.",
+        "Como nenhuma base tem as duas coordenadas ímpares e \\(+2\\) não muda paridade, <b>nunca</b> aparece um par com \\(a\\) e \\(b\\) ambos ímpares. Logo todo elemento tem ao menos uma coordenada par: \\(S=\\{a\\text{ ou }b\\text{ par}\\}\\) → (b).",
+        "<b>(a) falsa:</b> \\((2,2)\\) tem ambos pares e está em \\(S\\); \"mas não ambos\" o excluiria.",
+        "<b>(c)/(d) falsas:</b> \\((1,2)\\in S\\) tem \\(a+b=3\\) (ímpar); então não é \"\\(a+b\\) par\", e como há também elementos com \\(a+b\\) par, nenhuma das duas descreve \\(S\\).",
+        "<b>(e) falsa:</b> \\((2,2)\\in S\\) não tem nenhuma coordenada ímpar."]},
+
+  {tag:"Conjunto recursivo",
+   enun:"Considere \\(S\\): \\(3\\in S\\); e se \\(x\\in S\\) então \\(x+5\\in S\\). Marque as corretas.",
+   alts:["\\(S=\\{x\\mid x\\in\\mathbb{Z}^+,\\ x\\text{ é divisível por }5\\}\\).",
+         "\\(S=\\{x\\mid x\\in\\mathbb{Z}^+,\\ x\\text{ é divisível por }8\\}\\).",
+         "\\(S=\\{x\\mid x\\in\\mathbb{Z}^+,\\ x\\text{ tem resto }5\\text{ na divisão por }3\\}\\).",
+         "\\(S=\\{x\\mid x\\in\\mathbb{Z}^+,\\ x\\text{ tem resto }3\\text{ na divisão por }5\\}\\).",
+         "\\(S=\\{x\\mid x\\in\\mathbb{Z},\\ x\\text{ tem resto }3\\text{ na divisão por }5\\}\\)."],
+   correct:[3],
+   sol:["<b>Gabarito oficial: d.</b>",
+        "<b>Gere:</b> \\(3\\to8\\to13\\to18\\to23\\to\\dots\\) (sempre \\(+5\\)).",
+        "Todos deixam <b>resto 3 na divisão por 5</b> e são positivos: \\(S=\\{x\\in\\mathbb{Z}^+\\mid x\\equiv3\\ (\\mathrm{mod}\\ 5)\\}\\) → (d).",
+        "<b>(a) falsa:</b> 3 não é divisível por 5. <b>(b) falsa:</b> nada a ver com 8.",
+        "<b>(c) falsa:</b> \"resto 5 na divisão por 3\" não faz sentido (resto < 3).",
+        "<b>(e) falsa:</b> usa \\(x\\in\\mathbb{Z}\\) (todos os inteiros), mas \\(S\\) só tem positivos a partir de 3."]},
+
+  {tag:"Função booleana",
+   enun:"Considere a função booleana \\(F(x,y,z)=\\overline{xyz}\\) (complemento do produto \\(xyz\\)). Marque as corretas.",
+   alts:["\\(F(1,1,1)=1\\).","\\(F(0,1,1)=1\\).","\\(F(0,0,0)=1\\).","\\(F(1,0,1)=0\\).","\\(F(1,1,0)=1\\)."],
+   correct:[1,2,4],
+   sol:["<b>Gabarito oficial: b, c, e.</b>",
+        "<b>Ideia:</b> \\(\\overline{xyz}\\) é 0 <b>apenas</b> quando \\(x=y=z=1\\) (pois só aí \\(xyz=1\\)); em todos os outros casos vale 1.",
+        "\\(F(1,1,1)=\\overline{1}=0\\) → (a) <b>falsa</b>.",
+        "\\(F(0,1,1)=\\overline{0}=1\\) → (b) ok; \\(F(0,0,0)=\\overline{0}=1\\) → (c) ok; \\(F(1,1,0)=\\overline{0}=1\\) → (e) ok.",
+        "\\(F(1,0,1)=\\overline{1\\cdot0\\cdot1}=\\overline{0}=1\\), então \"\\(=0\\)\" é <b>falso</b> → (d) falsa."]},
+
+  {tag:"Karnaugh (anulada)",
+   enun:"<i>Esta questão foi ANULADA na prova original (as alternativas apresentadas estavam idênticas). Abaixo, uma versão equivalente para você praticar.</i><br><br>Use um mapa de Karnaugh para encontrar uma expressão mínima (soma de produtos) para \\(F(w,x,y,z)\\) cujos minitermos são \\(\\overline{w}xyz,\\ \\overline{w}x\\overline{y}z,\\ wx\\overline{y}z,\\ w\\overline{x}\\,\\overline{y}z,\\ w\\overline{x}yz\\). Marque as corretas.",
+   alts:["\\(F=w\\overline{x}z+w\\overline{y}z+\\overline{w}xz\\).",
+         "\\(F=wxz+wyz+\\overline{w}\\,\\overline{x}z\\).",
+         "\\(F=z\\,(w+x)\\).",
+         "\\(F=\\overline{w}\\,\\overline{x}\\,\\overline{y}\\,\\overline{z}\\).",
+         "\\(F=w+x+z\\)."],
+   correct:[0],
+   sol:["<b>Resposta: a.</b>",
+        "<b>Liste os minitermos</b> em \\((w,x,y,z)\\): \\(0111,0101,1101,1001,1011\\) → índices \\(7,5,13,9,11\\). Note que <b>todos têm \\(z=1\\)</b>.",
+        "<b>Agrupe (todos com \\(z=1\\)):</b> \\(\\{5,7\\}\\) têm \\(w=0,x=1\\) → \\(\\overline{w}xz\\); \\(\\{9,13\\}\\) têm \\(w=1,y=0\\) → \\(w\\overline{y}z\\); \\(\\{9,11\\}\\) têm \\(w=1,x=0\\) → \\(w\\overline{x}z\\).",
+        "Esses três grupos cobrem exatamente \\(\\{5,7,9,11,13\\}\\): \\(F=w\\overline{x}z+w\\overline{y}z+\\overline{w}xz\\) → (a).",
+        "<b>(c) falsa:</b> \\(z(w+x)=wz+xz\\) cobriria também o miniterm 15 (\\(wxyz\\)), que não está em \\(F\\).",
+        "<b>(b), (d), (e) falsas:</b> incluem termos com \\(z=0\\) ou combinações que não batem com os minitermos dados."]},
+
+  {tag:"Dualidade (adaptada)",
+   enun:"<i>Versão limpa da questão original sobre duais.</i> Considere as expressões \\(x+y\\), \\(xy\\) e \\(\\overline{x}y+z\\). Marque as alternativas que apresentam corretamente o <b>dual</b> de uma delas.",
+   alts:["O dual de \\(x+y\\) é \\(xy\\).",
+         "O dual de \\(xy\\) é \\(x+y\\).",
+         "O dual de \\(\\overline{x}y+z\\) é \\((\\overline{x}+y)\\,z\\).",
+         "O dual de \\(\\overline{x}y+z\\) é \\(\\overline{x}+y+z\\).",
+         "O dual de \\(x+y\\) é \\(x+y\\)."],
+   correct:[0,1,2],
+   sol:["<b>Resposta: a, b, c.</b>",
+        "<b>Regra do dual:</b> troque \\(+\\leftrightarrow\\cdot\\) e \\(0\\leftrightarrow1\\); complementos permanecem.",
+        "(a) dual de \\(x+y\\): o \\(+\\) vira \\(\\cdot\\) → \\(xy\\). Correto.",
+        "(b) dual de \\(xy\\): o \\(\\cdot\\) vira \\(+\\) → \\(x+y\\). Correto.",
+        "(c) dual de \\(\\overline{x}y+z\\): o \\(\\cdot\\) interno (\\(\\overline{x}y\\)) vira \\(+\\) e o \\(+\\) externo vira \\(\\cdot\\) → \\((\\overline{x}+y)z\\). Correto.",
+        "<b>(d) falsa:</b> manteve tudo como soma; deveria virar \\((\\overline{x}+y)z\\). <b>(e) falsa:</b> o dual de \\(x+y\\) é \\(xy\\), não ele mesmo."]},
+
+  {tag:"Circuito lógico",
+   enun:"Selecione a expressão booleana que representa a saída do circuito: \\(x\\) e \\(y\\) entram em uma porta AND (\\(xy\\)); \\(z\\) e \\(x\\) entram em uma porta OR (\\(z+x\\)); as duas saídas entram em uma porta OR final. Marque as corretas.",
+   alts:["\\((x+y)+(z+x)\\).",
+         "\\((xy)+(zx)\\).",
+         "\\((xy)\\,(z+x)\\).",
+         "\\((xy)+(z+x)\\).",
+         "\\(\\overline{xy}+(z+x)\\)."],
+   correct:[3],
+   sol:["<b>Gabarito oficial: d.</b>",
+        "<b>Propague:</b> porta AND de \\(x,y\\) → \\(xy\\); porta OR de \\(z,x\\) → \\(z+x\\).",
+        "Porta OR final soma as duas saídas: \\((xy)+(z+x)\\) → (d).",
+        "<b>(a) falsa:</b> trocou a primeira porta (AND) por OR (\\(x+y\\)).",
+        "<b>(b) falsa:</b> trocou a segunda porta (OR) por AND (\\(zx\\)).",
+        "<b>(c) falsa:</b> usou AND na junção final em vez de OR.",
+        "<b>(e) falsa:</b> inverteu \\(xy\\) sem que haja inversor no circuito."]},
+
+  {tag:"Igualdade de funções",
+   enun:"Considere \\(F_1(x,y,z)=\\overline{x}y+\\overline{y}z+\\overline{z}x\\) e \\(F_2(x,y,z)=x\\overline{y}+y\\overline{z}+z\\overline{x}\\). Marque as corretas.",
+   alts:["\\(F_1(x,y,z)=F_2(x,y,z)\\) para todo \\(x,y,z\\in\\{0,1\\}\\).",
+         "\\(F_1(0,1,1)=1\\) e \\(F_2(0,1,1)=1\\).",
+         "\\(F_1(1,1,1)=1\\) e \\(F_2(1,1,1)=1\\).",
+         "\\(F_1(0,0,0)=0\\) e \\(F_2(0,0,0)=0\\).",
+         "\\(F_1(0,0,1)=0\\) e \\(F_2(0,0,1)=0\\)."],
+   correct:[0,1,3],
+   sol:["<b>Gabarito oficial: a, b, d.</b>",
+        "<b>(a):</b> verificando todas as 8 entradas, \\(F_1\\) e \\(F_2\\) coincidem sempre (são duas formas da mesma função \"as três variáveis não são todas iguais\"). Iguais.",
+        "<b>(b):</b> \\(F_1(0,1,1)=\\overline{0}\\cdot1+\\overline{1}\\cdot1+\\overline{1}\\cdot0=1+0+0=1\\); \\(F_2(0,1,1)=0\\cdot\\overline{1}+1\\cdot\\overline{1}+1\\cdot\\overline{0}=0+0+1=1\\). Ok.",
+        "<b>(d):</b> \\(F_1(0,0,0)=0\\) e \\(F_2(0,0,0)=0\\) (todas iguais → função 0). Ok.",
+        "<b>(c) falsa:</b> \\(F_1(1,1,1)=\\overline{1}\\cdot1+\\overline{1}\\cdot1+\\overline{1}\\cdot1=0\\) (todas iguais → 0), não 1.",
+        "<b>(e) falsa:</b> \\(F_1(0,0,1)=\\overline{0}\\cdot0+\\overline{0}\\cdot1+\\overline{1}\\cdot0=0+1+0=1\\), não 0."]},
+
+  {tag:"Contagem · recursão",
+   enun:"Em um torneio eliminatório de tênis (individual), o vencedor de cada partida avança e o perdedor é eliminado; o vencedor da última rodada é campeão. Determine o número de rodadas em um torneio com \\(n\\) participantes, onde \\(n\\) é uma potência de 2. Marque a correta.",
+   alts:["\\(n-2\\).","\\(n/2\\).","\\(\\log_2 n\\).","\\(n-1\\).","\\(n/4\\)."],
+   correct:[2],
+   sol:["<b>Gabarito oficial: c (\\(\\log_2 n\\)).</b>",
+        "A cada rodada, metade dos jogadores é eliminada: \\(n\\to n/2\\to n/4\\to\\dots\\to1\\).",
+        "O número de vezes que dividimos \\(n\\) por 2 até chegar a 1 é \\(\\log_2 n\\).",
+        "Ex.: com \\(n=8\\): \\(8\\to4\\to2\\to1\\) são \\(\\log_2 8=3\\) rodadas.",
+        "<b>Cuidado:</b> \\(n/2\\) é o número de partidas da primeira rodada (não o total de rodadas); e \\(n-1\\) é o total de <i>partidas</i> do torneio, não de rodadas."]}
+ ]
+}
+];
+
+/* ====================== MOTOR DO QUIZ ====================== */
+const LET=['a','b','c','d','e','f'];
+let sim=0,qi=0,selected=[],locked=false,answers=[];
+
+function start(s){
+  sim=s; qi=0; answers=[];
+  document.getElementById('screen-start').style.display='none';
+  document.getElementById('screen-end').style.display='none';
+  document.getElementById('screen-quiz').style.display='block';
+  render();
+}
+function render(){
+  const Q=SIMULADOS[sim].questoes[qi];
+  selected=[]; locked=false;
+  const total=SIMULADOS[sim].questoes.length;
+  document.getElementById('bar').style.width=((qi)/total*100)+'%';
+  document.getElementById('qcount').textContent=`${SIMULADOS[sim].nome} · Questão ${qi+1} de ${total}`;
+  const acertos=answers.filter(a=>a).length;
+  document.getElementById('scoremeta').textContent=qi>0?`Acertos: ${acertos}/${qi}`:'';
+  document.getElementById('qhead').innerHTML=`<span class="tag">${Q.tag}</span><br>${Q.enun}`;
+  const ac=document.getElementById('alts'); ac.innerHTML='';
+  Q.alts.forEach((t,i)=>{
+    const d=document.createElement('div'); d.className='alt'; d.dataset.i=i;
+    d.innerHTML=`<div class="box"></div><div><span class="letter">${LET[i]})</span> ${t}</div>`;
+    d.onclick=()=>toggle(i,d);
+    ac.appendChild(d);
+  });
+  document.getElementById('multihint').textContent='Pode haver mais de uma alternativa correta. Marque todas que julgar verdadeiras.';
+  const fb=document.getElementById('feedback'); fb.className='feedback'; fb.innerHTML='';
+  document.getElementById('btnCheck').style.display='inline-block';
+  document.getElementById('btnCheck').disabled=false;
+  document.getElementById('btnNext').style.display='none';
+  document.getElementById('btnNext').textContent=(qi+1<total)?'Próxima →':'Ver resultado';
+  if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([document.getElementById('screen-quiz')]);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function toggle(i,el){
+  if(locked)return;
+  const p=selected.indexOf(i);
+  if(p>=0){selected.splice(p,1);el.classList.remove('sel');}
+  else{selected.push(i);el.classList.add('sel');}
+}
+function arrEq(a,b){a=[...a].sort();b=[...b].sort();return a.length===b.length&&a.every((v,i)=>v===b[i]);}
+function check(){
+  const Q=SIMULADOS[sim].questoes[qi];
+  locked=true;
+  const correct=Q.correct;
+  const ok=arrEq(selected,correct);
+  answers[qi]=ok;
+  document.querySelectorAll('.alt').forEach(el=>{
+    const i=+el.dataset.i; el.classList.add('locked'); el.classList.remove('sel');
+    const isC=correct.includes(i), isS=selected.includes(i);
+    if(isC){el.classList.add('right');
+      el.insertAdjacentHTML('beforeend',`<span class="mark ok">✓ correta</span>`);}
+    if(isS&&!isC){el.classList.add('wrongsel');
+      el.insertAdjacentHTML('beforeend',`<span class="mark no">✗ você marcou</span>`);}
+  });
+  const fb=document.getElementById('feedback');
+  const corretasTxt=correct.map(i=>LET[i]).join(', ');
+  if(ok){
+    fb.className='feedback show correct';
+    fb.innerHTML=`<h3>✓ Correto!</h3><p style="margin:0">Você marcou exatamente as alternativas certas (<b>${corretasTxt}</b>). Veja a resolução para fixar:</p>`+solBlock(Q);
+  }else{
+    fb.className='feedback show incorrect';
+    fb.innerHTML=`<h3>✗ Incorreto</h3><p style="margin:0 0 4px">As alternativas corretas eram <b>${corretasTxt}</b>. Veja a solução completa passo a passo:</p>`+solBlock(Q);
+  }
+  document.getElementById('btnCheck').style.display='none';
+  document.getElementById('btnNext').style.display='inline-block';
+  if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([fb]);
+  fb.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function solBlock(Q){
+  return `<div class="sol"><h4>Solução passo a passo</h4><ol>`+
+    Q.sol.map(s=>`<li>${s}</li>`).join('')+`</ol></div>`;
+}
+function next(){
+  const total=SIMULADOS[sim].questoes.length;
+  if(qi+1<total){qi++;render();}
+  else finish();
+}
+function finish(){
+  const total=SIMULADOS[sim].questoes.length;
+  const ac=answers.filter(a=>a).length;
+  document.getElementById('screen-quiz').style.display='none';
+  document.getElementById('screen-end').style.display='block';
+  document.getElementById('bar').style.width='100%';
+  document.getElementById('finalscore').textContent=`${ac} / ${total}`;
+  const pct=Math.round(ac/total*100);
+  let msg;
+  if(pct>=85)msg=`Excelente! ${pct}% de acerto — você está pronto para a prova.`;
+  else if(pct>=60)msg=`Bom desempenho (${pct}%). Revise as questões que errou no resumo.`;
+  else msg=`${pct}% de acerto. Vale revisar a teoria e refazer este simulado.`;
+  document.getElementById('finalmsg').textContent=msg;
+  const rev=document.getElementById('review'); rev.innerHTML='<h3 style="color:var(--azul)">Revisão</h3>';
+  SIMULADOS[sim].questoes.forEach((Q,i)=>{
+    const ok=answers[i];
+    rev.innerHTML+=`<div class="review-item ${ok?'ok':'no'}"><span class="n">${ok?'✓':'✗'} Q${i+1}</span> <span>${Q.tag}</span></div>`;
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function quit(){if(confirm('Sair do simulado e voltar ao início?'))location.reload();}
+</script>
+</body>
+</html>

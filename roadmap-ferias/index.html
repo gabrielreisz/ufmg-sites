@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap das férias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: painel de terminal calmo, feito para teclado (Omarchy/Hyprland).
+   IDEA: mapa de linha de metrô: cada semana é uma estação na mesma linha.
+   PICTURE: a linha vertical com 12 estações; a atual piscando em amarelo, folgas tracejadas.
+   COLOUR/TYPE: noite #16161e com tinta clara, concreto, amarelo #ffe600 só na estação atual; Hanken Grotesk, JetBrains Mono nos atalhos.
+   LAYOUT: medidores das trilhas em cima; linha à esquerda, estação aberta à direita. */
+:root{color-scheme:light dark;--bg:light-dark(#fafaf7,#16161e);--pan:light-dark(#fff,#1f2030);--ink:light-dark(#15151a,#e3e4ee);--mut:light-dark(#62626a,#9095b0);--con:light-dark(#dcdcd6,#33354a);--y:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;line-height:1.08;text-wrap:balance;margin:0}
+a{color:inherit;text-underline-offset:3px}
+kbd{font:500 12px "JetBrains Mono",ui-monospace,monospace;border:1px solid var(--con);border-bottom-width:2px;padding:1px 6px;border-radius:4px;white-space:nowrap}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{padding:28px max(4vw,16px) 10px;max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:end}
+.hd h1{font-size:clamp(30px,4vw,44px)}
+.hd p{margin:0 0 6px;color:var(--mut)}
+.lvl{display:flex;gap:22px;align-items:end}
+.lvl b{display:block;font-size:30px;font-weight:700;line-height:1}
+.lvl span{font-size:13px;color:var(--mut)}
+.tracks{max-width:1240px;margin:0 auto;padding:6px max(4vw,16px) 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.tr{background:var(--pan);border:1px solid var(--con);padding:10px 12px;border-radius:8px}
+.tr div{display:flex;justify-content:space-between;font-size:14px}
+.tr small{color:var(--mut);white-space:nowrap}
+.mt{height:6px;background:var(--con);border-radius:3px;margin-top:8px;overflow:hidden}.mt i{display:block;height:100%;background:var(--ink);transition:width .4s}
+</style>
+<header class="hd">
+  <div><p>Gabriel · 07/12/2026 a 28/02/2027 · linha de 12 estações</p><h1>Roadmap das férias</h1></div>
+  <div class="lvl"><div><b id="lv">Nv 1</b><span id="xp">0 XP</span></div><div><b id="pc">0%</b><span>do caminho</span></div></div>
+</header>
+<section class="tracks" id="tracks" aria-label="Trilhas"></section>
+
+<style>
+.main{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:28px;align-items:start}
+.line{list-style:none;margin:0;padding:0;position:relative}
+.line::before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:6px;background:var(--ink);border-radius:3px}
+.st{position:relative;display:flex;gap:14px;align-items:center;padding:7px 8px 7px 0;cursor:pointer;border-radius:8px}
+.st:hover .nm{text-decoration:underline}
+.st.sel{background:var(--pan);box-shadow:0 0 0 1px var(--con)}
+.st.rest::after{content:"";position:absolute;left:19px;top:-8px;bottom:-8px;width:6px;background:repeating-linear-gradient(var(--bg) 0 5px,var(--con) 5px 10px);z-index:0}
+.dot{position:relative;z-index:1;flex:none;width:44px;height:44px;border-radius:50%;border:5px solid var(--ink);background:var(--bg);display:grid;place-items:center;font:500 12px "JetBrains Mono",monospace}
+.st.done .dot{background:var(--ink);color:var(--bg)}
+.st.rest .dot{border-style:dashed;border-color:var(--mut);color:var(--mut)}
+.st.now .dot{box-shadow:0 0 0 5px var(--y);animation:pul 2s ease-in-out infinite}
+@keyframes pul{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--y) 40%,transparent)}}
+.nm{font-weight:500;font-size:16px;line-height:1.2}.st small{display:block;color:var(--mut);font-size:13px}
+.st .pr{margin-left:auto;font:500 12px "JetBrains Mono",monospace;color:var(--mut);white-space:nowrap}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="main">
+  <ol class="line" id="line" aria-label="Estações"></ol>
+
+<style>
+.card{background:var(--pan);border:1px solid var(--con);border-radius:12px;padding:clamp(18px,3vw,30px);position:sticky;top:16px}
+@media(max-width:760px){.card{position:static}}
+.card h2{font-size:clamp(26px,3vw,36px);margin:4px 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;color:var(--mut);font-size:14px}
+.pill{border:1px solid var(--ink);color:var(--ink);border-radius:20px;padding:0 10px;white-space:nowrap}
+.goal{margin:14px 0;padding:12px 14px;border-left:5px solid var(--ink);background:var(--bg)}
+.cl{list-style:none;padding:0;margin:0}
+.cl li{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--con)}
+.cl input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--ink)}
+.cl label{flex:1;cursor:pointer}.cl li.ok label{color:var(--mut);text-decoration:line-through}
+.cl kbd{margin-top:2px}.cl a{font-size:13px;color:var(--mut)}
+.x{border:0;background:none;color:var(--mut);cursor:pointer;min-width:32px;min-height:32px}
+.add{display:flex;gap:8px;margin-top:14px}
+.add input{flex:1;min-height:44px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--con);border-radius:8px;background:var(--bg);color:var(--ink)}
+.b{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;cursor:pointer}
+.b.o{background:transparent;color:var(--ink)}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
+.restmsg{font-size:18px;margin:18px 0}
+</style>
+  <section class="card" id="card" aria-live="polite"></section>
+</main>
+
+<style>
+.ft{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.ft h3{font-size:18px;margin-bottom:8px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px;align-items:center}
+.io{display:flex;gap:8px;flex-wrap:wrap}.io input{flex:1 1 200px;min-height:44px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--con);border-radius:8px;background:var(--pan);color:var(--ink)}
+.msg{font-size:13px;color:var(--mut);min-height:20px}
+</style>
+<footer class="ft">
+  <div><h3>Atalhos</h3><div class="keys">
+    <kbd>j</kbd><span>próxima estação</span><kbd>k</kbd><span>estação anterior</span>
+    <kbd>1 a 9</kbd><span>marca ou desmarca a tarefa com esse número</span>
+    <kbd>a</kbd><span>adicionar tarefa nesta estação</span><kbd>h</kbd><span>voltar para a semana de hoje</span>
+  </div></div>
+  <div><h3>Sincronizar com o outro computador</h3>
+    <p style="margin:0 0 8px;font-size:14px;color:var(--mut)">O progresso fica neste navegador. O código funciona também no plano em lista que você já tem.</p>
+    <div class="io"><button class="b" id="cpy">Copiar código</button><input id="imp" placeholder="Cole um código aqui" aria-label="Código de progresso"><button class="b o" id="load">Carregar</button></div>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+</footer>
+
+<script>
+{
+const TR={xl:'Excel',sql:'SQL',bi:'Power BI',py:'Python e ML',ia:'IA aplicada',en:'Inglês',cv:'Currículo'};
+const W=[
+{id:'w1',d:'2026-12-07',t:'Descompressão + Excel',k:'leve',h:'~8 h',tr:'xl',g:'Certificado de Excel e nota de partida do EF SET.',x:[
+['Segunda e terça sem estudo: fechar o semestre e descansar','','cv'],
+['Excel básico e intermediário na Fundação Bradesco (PROCV, tabela dinâmica)','https://www.ev.org.br'],
+['Fazer o EF SET e anotar o nível de partida','https://www.efset.org','en'],
+['Criar o README de perfil no GitHub (repositório com o seu usuário)','','cv'],
+['Conferir prazos das candidaturas abertas (Accenture GENEW, Grupo Fácil)','','cv'],
+['Opcional: conta no AWS Educate e login diário para pontos do voucher','','ia']]},
+{id:'w2',d:'2026-12-14',t:'SQL: fundamentos',k:'foco',h:'~16 h',tr:'sql',g:'Certificado Kaggle Intro to SQL.',x:[
+['SQLBolt, lições 1 a 18','https://sqlbolt.com'],
+['Mode SQL Tutorial: módulos básico e intermediário','https://mode.com/sql-tutorial'],
+['Kaggle Intro to SQL (certificado)','https://www.kaggle.com/learn/intro-to-sql'],
+['15 problemas fáceis do LeetCode SQL 50','https://leetcode.com/studyplan/top-sql-50/'],
+['Fazer cards de sintaxe SQL para revisar 10 min por dia']]},
+{id:'w3',d:'2026-12-21',t:'Natal',k:'folga',h:'0 h',g:'Folga de verdade.',x:[]},
+{id:'w4',d:'2026-12-28',t:'Ano-novo',k:'folga',h:'0 h',g:'Folga de verdade.',x:[]},
+{id:'w5',d:'2027-01-04',t:'SQL intermediário',k:'foco',h:'~16 h',tr:'sql',g:'HackerRank SQL (Basic) e Kaggle Advanced SQL.',x:[
+['JOINs (INNER, LEFT, self join), GROUP BY e HAVING'],
+['Subqueries e CTEs (WITH)'],
+['Kaggle Advanced SQL (certificado)','https://www.kaggle.com/learn/advanced-sql'],
+['10 problemas fáceis e médios no StrataScratch','https://www.stratascratch.com'],
+['Prova HackerRank SQL (Basic)','https://www.hackerrank.com/skills-verification']]},
+{id:'w6',d:'2027-01-11',t:'Window functions + Projeto 1',k:'foco',h:'~16 h',tr:'sql',g:'Projeto 1 (análise em SQL) publicado com README em inglês.',x:[
+['ROW_NUMBER, RANK, LAG/LEAD e SUM OVER (módulo avançado da Mode)','https://mode.com/sql-tutorial'],
+['Escolher um tema na Base dos Dados (renda, futebol ou PIX) e escrever 5 perguntas','https://basedosdados.org'],
+['Responder as 5 perguntas em SQL no BigQuery, com pelo menos 2 window functions'],
+['README em inglês: pergunta, dados, consultas, o que descobriu','','cv'],
+['Prova HackerRank SQL (Intermediate)','https://www.hackerrank.com/skills-verification']]},
+{id:'w7',d:'2027-01-18',t:'Power BI: Power Query + modelo',k:'foco',h:'~15 h',tr:'bi',g:'Modelo em estrela montado com os dados do Projeto 2.',x:[
+['Instalar o Power BI Desktop no PC Windows'],
+['Microsoft Learn: módulos de obter e limpar dados (Power Query)','https://learn.microsoft.com/pt-br/credentials/certifications/data-analyst-associate/'],
+['Microsoft Learn: modelagem (fato, dimensões, relações)'],
+['Escolher os dados do Projeto 2 (finanças: estatísticas do PIX do Banco Central, por exemplo)'],
+['Montar o modelo em estrela e desenhar o rascunho das páginas no papel']]},
+{id:'w8',d:'2027-01-25',t:'DAX + Projeto 2',k:'foco',h:'~16 h',tr:'bi',g:'Dashboard publicado com prints, vídeo de 1 min e README.',x:[
+['DAX: medidas, CALCULATE, contexto de filtro e inteligência de tempo','https://dax.guide'],
+['Construir o dashboard (2 a 3 páginas, uma pergunta de negócio por página)'],
+['Gravar vídeo de 1 minuto navegando no dashboard','','cv'],
+['Repositório com o .pbix, prints e README em inglês','','cv'],
+['Fazer a avaliação prática gratuita do PL-300 para medir a distância da prova']]},
+{id:'w9',d:'2027-02-01',t:'Python para dados',k:'foco',h:'~15 h',tr:'py',g:'Certificados Kaggle Pandas e Data Visualization.',x:[
+['Kaggle Pandas (merge, groupby, pivot)','https://www.kaggle.com/learn/pandas'],
+['Kaggle Data Visualization','https://www.kaggle.com/learn/data-visualization'],
+['Refazer 2 perguntas do Projeto 1 em pandas, num notebook no mesmo repositório'],
+['Exercício de limpeza: um CSV bagunçado de dados públicos, do bruto ao limpo']]},
+{id:'w10',d:'2027-02-08',t:'Carnaval: semana leve',k:'leve',h:'~4 h',tr:'py',g:'Carnaval na terça 09/02. Só segunda e sexta, se quiser.',x:[
+['Segunda: escolher os dados do Projeto 3 (ML)'],
+['Sexta: atualizar o LinkedIn com os projetos 1 e 2','','cv']]},
+{id:'w11',d:'2027-02-15',t:'ML com scikit-learn + Projeto 3',k:'foco',h:'~16 h',tr:'py',g:'Projeto 3: um modelo do começo ao fim, bem explicado.',x:[
+['Kaggle Intro to Machine Learning','https://www.kaggle.com/learn/intro-to-machine-learning'],
+['Regressão e classificação, train/test split, métricas (MAE, acurácia, F1)'],
+['Projeto 3: baseline simples, depois um modelo melhor, comparando métricas'],
+['README em inglês com limitações honestas do modelo','','cv'],
+['Opcional: uma submissão no Titanic do Kaggle','https://www.kaggle.com/competitions/titanic']]},
+{id:'w12',d:'2027-02-22',t:'IA aplicada + fechamento',k:'foco',h:'~15 h',tr:'ia',g:'Mini-demo com API de LLM, currículo e LinkedIn atualizados.',x:[
+['Quickstart de uma API de LLM e um guia de engenharia de prompt','https://docs.claude.com'],
+['Mini-RAG: perguntas sobre um PDF (ex.: ementas da UFMG), com README'],
+['Atualizar currículo: SQL na prática, Power BI, 3 projetos, certificados','','cv'],
+['Fixar os projetos no GitHub e fazer o post de fechamento no LinkedIn','','cv'],
+['Refazer o EF SET e comparar com a semana 1','https://www.efset.org','en'],
+['Mandar 3 candidaturas (estágio ou freela) com o currículo novo','','cv']]}];
+let S={done:{},cust:{}};
+try{const r=localStorage.getItem('ferias27');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem('ferias27',JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fmt=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+const T=new Date();T.setHours(0,0,0,0);
+let now=W.findIndex(w=>{const a=pd(w.d),b=new Date(a);b.setDate(b.getDate()+7);return T>=a&&T<b});
+const home=now>=0?now:(T<pd(W[0].d)?0:W.length-1);
+let sel=home;
+const tasks=w=>w.x.map((t,i)=>({id:w.id+'-'+i,t:t[0],u:t[1],tr:t[2]||w.tr})).concat((S.cust[w.id]||[]).map(c=>({id:c.id,t:c.t,tr:w.tr,c:1})));
+const isOk=id=>!!S.done[id];
+function stats(){
+  const all=W.flatMap(tasks),dn=all.filter(t=>isOk(t.id)).length,xp=dn*10;
+  document.getElementById('xp').textContent=xp+' XP · próximo nível em '+(100-xp%100);
+  document.getElementById('lv').textContent='Nv '+(1+Math.floor(xp/100));
+  document.getElementById('pc').textContent=(all.length?Math.round(100*dn/all.length):0)+'%';
+  document.getElementById('tracks').innerHTML=Object.entries(TR).map(([k,n])=>{const ts=all.filter(t=>t.tr===k),d=ts.filter(t=>isOk(t.id)).length,p=ts.length?Math.round(100*d/ts.length):0;
+    return `<div class="tr"><div><span>${n}</span><small>${d}/${ts.length}</small></div><div class="mt"><i style="width:${p}%"></i></div></div>`}).join('');
+}
+function line(){
+  document.getElementById('line').innerHTML=W.map((w,i)=>{const ts=tasks(w),d=ts.filter(t=>isOk(t.id)).length,full=ts.length&&d===ts.length;
+    const cls=['st',w.k==='folga'?'rest':'',full||(w.k==='folga'&&i<now)?'done':'',i===now?'now':'',i===sel?'sel':''].join(' ');
+    return `<li class="${cls}" data-i="${i}" tabindex="0" role="button" aria-label="Estação ${i+1}: ${esc(w.t)}"><span class="dot">${full?'✓':i+1}</span><span><span class="nm">${esc(w.t)}</span><small>${fmt(pd(w.d))} · ${w.h}</small></span><span class="pr">${ts.length?d+'/'+ts.length:'folga'}</span></li>`}).join('');
+}
+function card(){
+  const w=W[sel],ts=tasks(w),a=pd(w.d),b=new Date(a);b.setDate(b.getDate()+6);
+  const lab=w.k==='foco'?'Semana de foco':w.k==='leve'?'Semana leve':'Folga';
+  let h=`<div class="meta"><span class="pill">Estação ${sel+1} de 12</span><span>${fmt(a)} a ${fmt(b)}</span><span>${w.h}</span><span>${lab}</span>${sel===now?'<span class="pill" style="background:var(--y);color:#111;border-color:var(--y)">Você está aqui</span>':''}</div>
+  <h2>${esc(w.t)}</h2><div class="goal"><b>Chegada:</b> ${esc(w.g)}</div>`;
+  if(w.k==='folga')h+=`<p class="restmsg">Estação de descanso. Nada para marcar: desligue o computador e aproveite.</p>`;
+  h+=`<ul class="cl">${ts.map((t,i)=>`<li class="${isOk(t.id)?'ok':''}"><kbd>${i+1}</kbd><input type="checkbox" id="c-${t.id}" data-id="${t.id}" ${isOk(t.id)?'checked':''}><label for="c-${t.id}">${esc(t.t)}${t.u?` · <a href="${t.u}">abrir</a>`:''}</label>${t.c?`<button class="x" data-del="${t.id}" aria-label="Apagar tarefa">✕</button>`:''}</li>`).join('')}</ul>
+  <form class="add" id="add"><input id="nt" placeholder="Nova tarefa nesta estação" aria-label="Nova tarefa"><button class="b">Adicionar</button></form>
+  <div class="nav"><button class="b o" data-go="-1" ${sel===0?'disabled':''}>← Anterior</button><button class="b o" data-go="1" ${sel===W.length-1?'disabled':''}>Próxima →</button></div>`;
+  document.getElementById('card').innerHTML=h;
+}
+const all=()=>{stats();line();card()};
+const go=i=>{sel=Math.max(0,Math.min(W.length-1,i));line();card();const el=document.querySelector(`.st[data-i="${sel}"]`);if(el)el.scrollIntoView({block:'nearest'})};
+const toggle=id=>{if(S.done[id])delete S.done[id];else S.done[id]=1;save();all()};
+all();
+document.getElementById('line').addEventListener('click',e=>{const s=e.target.closest('.st');if(s)go(+s.dataset.i)});
+document.getElementById('line').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const s=e.target.closest('.st');if(s){e.preventDefault();go(+s.dataset.i)}}});
+const cd=document.getElementById('card');
+cd.addEventListener('change',e=>{if(e.target.dataset.id)toggle(e.target.dataset.id)});
+cd.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(sel+ +g.dataset.go);const d=e.target.dataset.del;if(d){const w=W[sel].id;S.cust[w]=(S.cust[w]||[]).filter(c=>c.id!==d);delete S.done[d];save();all()}});
+cd.addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('nt').value.trim();if(!v)return;const w=W[sel].id;(S.cust[w]=S.cust[w]||[]).push({id:w+'-c'+Date.now(),t:v});save();all();document.getElementById('nt').focus()});
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input')&&e.target.type!=='checkbox'){if(e.key==='Escape')e.target.blur();return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='j'||e.key==='ArrowDown'){e.preventDefault();go(sel+1)}
+  else if(e.key==='k'||e.key==='ArrowUp'){e.preventDefault();go(sel-1)}
+  else if(e.key==='h'){go(home)}
+  else if(e.key==='a'){e.preventDefault();document.getElementById('nt').focus()}
+  else if(/^[1-9]$/.test(e.key)){const t=tasks(W[sel])[+e.key-1];if(t)toggle(t.id)}
+});
+const msg=document.getElementById('msg');
+document.getElementById('cpy').addEventListener('click',async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{await navigator.clipboard.writeText(code);msg.textContent='Código copiado.'}catch(e){document.getElementById('imp').value=code;msg.textContent='Copie o código que apareceu no campo.'}});
+document.getElementById('load').addEventListener('click',()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('imp').value.trim()))));if(!o.done)throw 0;S={done:o.done,cust:o.cust||{}};save();all();msg.textContent='Progresso carregado.'}catch(e){msg.textContent='Esse código não parece válido.'}});
+}
+</script>
+</body>
+</html>

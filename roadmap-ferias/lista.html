@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Férias 2026/27: plano de currículo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: obra bem tocada, sóbria e prática.
+   IDEA: cronograma de obra (Gantt) num quadro de canteiro.
+   PICTURE: a linha do tempo das 12 semanas, com a semana atual em amarelo.
+   COLOUR/TYPE: branco, preto, concreto #d8d8d4, amarelo #ffe600 só no "hoje"; Hanken Grotesk.
+   LAYOUT: título pequeno, cronograma largo, semanas com checklists, depois apoio. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#ecece8);--mut:light-dark(#5c5c58,#a7a7a1);--con:light-dark(#d8d8d4,#34342f);--con2:light-dark(#efefeb,#24241f);--line:light-dark(#111,#ecece8);--y:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:14px}
+a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+.mut{color:var(--mut)}.scroll{overflow-x:auto}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,4.4vw,48px)}
+.kpis{display:flex;gap:28px;flex-wrap:wrap}
+.kpi b{display:block;font-size:30px;font-weight:700;line-height:1}
+.kpi span{font-size:13px;color:var(--mut)}
+.bar{height:8px;background:var(--con);margin-top:18px}.bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .4s}
+</style>
+<header class="band" style="padding-bottom:8px"><div class="in">
+  <div class="top">
+    <div>
+      <p class="mut" style="margin:0 0 6px">Gabriel Costa Reis · Ciência de Dados UFMG · 07/12/2026 a 28/02/2027</p>
+      <h1>Férias para o currículo: SQL, Power BI e três projetos no GitHub</h1>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b id="kPct">0%</b><span>tarefas feitas</span></div>
+      <div class="kpi"><b>~110 h</b><span>de estudo no total</span></div>
+      <div class="kpi"><b>3½</b><span>semanas de folga</span></div>
+    </div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="kBar"></i></div>
+</div></header>
+
+<style>
+.gantt{min-width:720px;display:grid;grid-template-columns:150px repeat(12,minmax(0,1fr));border-top:2px solid var(--line);position:relative}
+.gantt>div{border-bottom:1px solid var(--con);padding:8px 4px;font-size:13px;min-height:40px;display:flex;align-items:center}
+.gh{font-size:12px!important;color:var(--mut);justify-content:center;text-align:center;line-height:1.2}
+.gh.now{background:var(--y);color:#111;font-weight:700}
+.gl{font-weight:500;padding-left:0!important}
+.gb{background:var(--ink);color:var(--bg);font-weight:500;margin:6px 2px;padding:4px 8px!important;min-height:28px!important;border:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gb.s{background:var(--mut)}.gb.c{background:var(--con);color:var(--ink)}
+.gb.r{background:repeating-linear-gradient(135deg,var(--con) 0 6px,transparent 6px 12px);color:var(--ink);border:1px solid var(--con)!important}
+.note{font-size:13px;margin-top:10px}
+</style>
+<section class="band" style="padding-top:18px" aria-label="Linha do tempo">
+<div class="in">
+  <div class="scroll"><div class="gantt" id="gantt"></div></div>
+  <p class="note mut">Faixa amarela: a semana de hoje. Hachurado: folga de verdade. Fins de semana ficam livres em todas as semanas.</p>
+</div></section>
+
+<style>
+.now-box{background:var(--con2);border-left:6px solid var(--ink);padding:18px 20px}
+.now-box h3{font-size:22px;margin-bottom:6px}
+.routine{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:2px;margin-top:22px;background:var(--con)}
+.routine div{background:var(--bg);padding:14px 16px}
+.routine b{display:block;font-size:22px;font-weight:700;white-space:nowrap}
+</style>
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="now-box" id="nowBox"></div>
+  <div class="routine">
+    <div><b>9h–12h</b>Bloco principal, segunda a sexta: 2 ciclos de 50 min + 10 de pausa, e um terceiro só de prática.</div>
+    <div><b>30 min</b>Inglês todo dia útil, à tarde ou à noite (lista na seção de inglês).</div>
+    <div><b>Sexta, 20 min</b>Commit no GitHub e uma linha no diário do projeto. Entregou projeto? Post curto no LinkedIn.</div>
+    <div><b>Sáb e dom</b>Livres. Sem culpa e sem "só uma horinha". Tarde e noite dos dias úteis também.</div>
+  </div>
+</div></section>
+
+<style>
+.weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px}
+.wk{border:1px solid var(--con);padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.wk.cur{border:2px solid var(--ink);box-shadow:0 0 0 4px var(--y)}
+.wk.folga{background:var(--con2)}
+.wh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.wh h3{font-size:20px}.wh small{color:var(--mut);white-space:nowrap}
+.tag{font-size:12px;border:1px solid var(--ink);padding:1px 8px;white-space:nowrap}
+.goal{font-size:14px;color:var(--mut);margin:0}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--con)}
+.tl input{width:22px;height:22px;margin:2px 0 0;accent-color:#111;flex:none}
+.tl label{flex:1;font-size:15px;cursor:pointer}
+.tl li.done label{text-decoration:line-through;color:var(--mut)}
+.tl a{font-size:13px}
+.del{border:0;background:none;color:var(--mut);cursor:pointer;min-width:32px;min-height:32px}
+.add{display:flex;gap:6px;margin-top:auto}
+.add input{flex:1;font-size:16px;padding:8px 10px;border:1px solid var(--con);background:var(--bg);min-height:44px}
+.add button,.btn{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.wprog{height:4px;background:var(--con)}.wprog i{display:block;height:100%;background:var(--ink)}
+</style>
+<section class="band" style="padding-top:0" id="semanas"><div class="in">
+  <h2>As 12 semanas, com tarefas para marcar</h2>
+  <p class="mut" style="margin-top:-6px">Marque o que terminou e acrescente suas tarefas em cada semana. Fica salvo neste navegador.</p>
+  <div class="weeks" id="weeks"></div>
+</div></section>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 40px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--con);vertical-align:top}
+th{font-weight:500;border-bottom:2px solid var(--line);font-size:14px}
+.res li{margin-bottom:6px}.res{padding-left:18px;margin:6px 0 0}
+h3.s{font-size:19px;margin:18px 0 4px}
+</style>
+<section class="band" style="background:var(--con2)"><div class="in">
+  <h2>Onde aprender, por trilha</h2>
+  <div class="grid2">
+    <div>
+      <h3 class="s">SQL (prioridade 1)</h3>
+      <ul class="res">
+        <li><a href="https://sqlbolt.com">SQLBolt</a>: teoria curta com exercício em cada lição.</li>
+        <li><a href="https://mode.com/sql-tutorial">Mode SQL Tutorial</a>: o módulo avançado tem a melhor explicação de window functions.</li>
+        <li><a href="https://www.kaggle.com/learn/intro-to-sql">Kaggle Intro to SQL</a> e <a href="https://www.kaggle.com/learn/advanced-sql">Advanced SQL</a>: já usam BigQuery e dão certificado.</li>
+        <li>Prática: <a href="https://leetcode.com/studyplan/top-sql-50/">LeetCode SQL 50</a>, <a href="https://www.stratascratch.com">StrataScratch</a> (perguntas de entrevista reais) e <a href="https://www.hackerrank.com/domains/sql">HackerRank SQL</a>.</li>
+        <li>Dados: <a href="https://basedosdados.org">Base dos Dados</a>, dados públicos brasileiros prontos no BigQuery.</li>
+      </ul>
+      <h3 class="s">Power BI (prioridade 2)</h3>
+      <ul class="res">
+        <li><a href="https://learn.microsoft.com/pt-br/credentials/certifications/data-analyst-associate/">Microsoft Learn, trilha do PL-300</a>: gratuita, em português, com avaliação prática.</li>
+        <li><a href="https://dax.guide">DAX Guide</a> e <a href="https://www.sqlbi.com">SQLBI</a>: referência de DAX e de modelagem em estrela.</li>
+        <li>O Power BI Desktop só roda no Windows: use o seu PC com a RTX 5060, não o MacBook.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="s">Python, ML e IA</h3>
+      <ul class="res">
+        <li><a href="https://www.kaggle.com/learn">Kaggle Learn</a>: Pandas, Data Visualization, Intro to ML, Intermediate ML. Cada um tem 3 a 5 horas e certificado.</li>
+        <li><a href="https://scikit-learn.org/stable/user_guide.html">Guia do scikit-learn</a>: consulta para métricas e validação.</li>
+        <li><a href="https://docs.claude.com">Documentação da API da Anthropic</a> ou da OpenAI: o quickstart e o guia de prompts bastam para começar.</li>
+        <li><a href="https://huggingface.co/learn/llm-course">Hugging Face LLM Course</a>: para depois das férias, quando quiser aprofundar RAG.</li>
+      </ul>
+      <h3 class="s" id="ingles">Inglês (30 min por dia útil)</h3>
+      <ul class="res">
+        <li><a href="https://www.efset.org">EF SET</a> na 1ª e na última semana: mede o nível e gera certificado para o LinkedIn.</li>
+        <li>Seg e qua: ler documentação técnica em inglês (a da semana) e anotar 5 termos.</li>
+        <li>Ter e qui: ouvir um vídeo técnico sem legenda em português.</li>
+        <li>Sex: gravar 2 minutos explicando em inglês o que fez na semana. É o treino para entrevista de freela.</li>
+        <li>Todos os READMEs dos projetos em inglês.</li>
+      </ul>
+      <h3 class="s">Excel (semana 1)</h3>
+      <ul class="res"><li><a href="https://www.ev.org.br">Fundação Bradesco, Escola Virtual</a>: Excel básico e intermediário, grátis, com certificado. Aparece em quase toda vaga de BI de BH.</li></ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Certificações: o que as empresas levam a sério</h2>
+  <p style="max-width:70ch">Certificado sozinho pesa pouco. O que convence é a dupla <b>certificado + projeto que prova</b>. No currículo, uma linha "Certificações" com 3 ou 4 itens; no LinkedIn, todos em "Licenças e certificados", com o link de verificação.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Certificação</th><th>Peso</th><th>Custo</th><th>Quando</th></tr></thead>
+    <tbody>
+      <tr><td>HackerRank SQL (Basic e Intermediate)</td><td>Médio: prova com tempo e link verificável</td><td>Grátis</td><td>Semanas 5 e 6</td></tr>
+      <tr><td>Kaggle Learn (SQL, Pandas, ML)</td><td>Baixo a médio: mostra iniciativa</td><td>Grátis</td><td>Ao longo das férias</td></tr>
+      <tr><td>Excel, Fundação Bradesco</td><td>Médio em vagas de BI de BH</td><td>Grátis</td><td>Semana 1</td></tr>
+      <tr><td>EF SET</td><td>Alto para vaga remota e freela em dólar</td><td>Grátis</td><td>Semanas 1 e 12</td></tr>
+      <tr><td>PL-300 (Power BI Data Analyst Associate)</td><td>Alto: a mais reconhecida de BI</td><td>Paga (veja o preço em reais e o desconto de estudante)</td><td>Depois do Projeto 2; mira em 2027/1</td></tr>
+      <tr><td>AWS Certified AI Practitioner</td><td>Médio a alto para vagas de IA</td><td>US$ 100 ou voucher do AWS Educate</td><td>Mar/abr, só se o voucher sair</td></tr>
+    </tbody>
+  </table></div>
+  <p class="mut note">Ficam de fora: certificado "de participação" sem prova, bootcamp longo e pago, e certificações AWS de nível associado (pedem experiência que ainda não existe).</p>
+</div></section>
+
+<section class="band" style="background:var(--con2)"><div class="in">
+  <h2>Outras coisas que fortalecem o currículo</h2>
+  <div class="grid2">
+    <ul class="res">
+      <li><b>README de perfil no GitHub</b> e os 3 projetos fixados. Repositório chamado "lista-3" ou tutorial copiado vai para privado.</li>
+      <li><b>LinkedIn:</b> título com o que você faz ("Estudante de Ciência de Dados na UFMG · SQL · Power BI · Python"), um post por projeto entregue.</li>
+      <li><b>Gincana AAGorithm:</b> se o regulamento deixar, vira um quarto projeto público.</li>
+      <li><b>Iniciação científica:</b> acompanhe as candidaturas no DCC. Uma IC vale mais que qualquer certificado.</li>
+    </ul>
+    <ul class="res">
+      <li><b>Competição de iniciante no Kaggle</b> (Titanic ou House Prices): uma submissão já conta no perfil.</li>
+      <li><b>Monitoria</b> de IBD ou ED quando abrir edital em 2027/1.</li>
+      <li><b>Freelas de IA</b> (Outlier, Mercor e similares): só depois do EF SET; leia o contrato e nunca pague para entrar.</li>
+      <li><b>Meetups de dados em BH</b>: um evento nas férias já rende contato e assunto para entrevista.</li>
+    </ul>
+  </div>
+</div></section>
+
+<style>
+.io{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.io input{flex:1 1 260px;min-height:44px;padding:8px 10px;border:1px solid var(--con);background:var(--bg);font-size:16px}
+.btn.o{background:var(--bg);color:var(--ink)}
+</style>
+<section class="band"><div class="in" style="max-width:820px;margin-left:max(0px,calc((100% - 1240px)/2))">
+  <h2>Levar o progresso para outro aparelho</h2>
+  <p>As marcações ficam salvas só neste navegador. Para passar para o celular, copie o código aqui e cole no outro aparelho.</p>
+  <div class="io">
+    <button class="btn" id="cpy">Copiar meu progresso</button>
+    <input id="imp" placeholder="Cole aqui o código do outro aparelho" aria-label="Código de progresso">
+    <button class="btn o" id="load">Carregar</button>
+  </div>
+  <p class="mut note" id="msg" role="status"></p>
+</div></section>
+
+<script>
+{
+const W=[
+{id:'w1',d:'2026-12-07',t:'Descompressão + Excel',k:'leve',h:'~8 h',g:'Entregável: certificado de Excel e nota de partida do EF SET.',x:[
+['Segunda e terça sem estudo: fechar o semestre e descansar'],
+['Excel básico e intermediário na Fundação Bradesco (PROCV, tabela dinâmica)','https://www.ev.org.br'],
+['Fazer o EF SET e anotar o nível de partida','https://www.efset.org'],
+['Criar o README de perfil no GitHub (repositório com o seu usuário)'],
+['Conferir prazos das candidaturas abertas (Accenture GENEW, Grupo Fácil)'],
+['Opcional: conta no AWS Educate e login diário para pontos do voucher']]},
+{id:'w2',d:'2026-12-14',t:'SQL: fundamentos',k:'foco',h:'~16 h',g:'Entregável: certificado Kaggle Intro to SQL.',x:[
+['SQLBolt, lições 1 a 18','https://sqlbolt.com'],
+['Mode SQL Tutorial: módulos básico e intermediário','https://mode.com/sql-tutorial'],
+['Kaggle Intro to SQL (certificado)','https://www.kaggle.com/learn/intro-to-sql'],
+['15 problemas fáceis do LeetCode SQL 50','https://leetcode.com/studyplan/top-sql-50/'],
+['Fazer cards de sintaxe SQL para revisar 10 min por dia']]},
+{id:'w3',d:'2026-12-21',t:'Natal: folga',k:'folga',h:'0 h',g:'Descanso de verdade. Inglês só se for por prazer (série com legenda em inglês).',x:[]},
+{id:'w4',d:'2026-12-28',t:'Ano-novo: folga',k:'folga',h:'0 h',g:'Descanso. Na sexta 01/01, nem pensar em estudo.',x:[]},
+{id:'w5',d:'2027-01-04',t:'SQL intermediário',k:'foco',h:'~16 h',g:'Entregável: certificado HackerRank SQL (Basic) e Kaggle Advanced SQL.',x:[
+['JOINs (INNER, LEFT, self join), GROUP BY e HAVING'],
+['Subqueries e CTEs (WITH)'],
+['Kaggle Advanced SQL (certificado)','https://www.kaggle.com/learn/advanced-sql'],
+['10 problemas fáceis e médios no StrataScratch','https://www.stratascratch.com'],
+['Prova HackerRank SQL (Basic)','https://www.hackerrank.com/skills-verification']]},
+{id:'w6',d:'2027-01-11',t:'Window functions + Projeto 1',k:'foco',h:'~16 h',g:'Entregável: Projeto 1 (análise em SQL) publicado com README em inglês.',x:[
+['ROW_NUMBER, RANK, LAG/LEAD e SUM OVER (módulo avançado da Mode)','https://mode.com/sql-tutorial'],
+['Escolher um tema na Base dos Dados (renda, futebol ou PIX) e escrever 5 perguntas','https://basedosdados.org'],
+['Responder as 5 perguntas em SQL no BigQuery, com pelo menos 2 window functions'],
+['README em inglês: pergunta, dados, consultas, o que descobriu'],
+['Prova HackerRank SQL (Intermediate)','https://www.hackerrank.com/skills-verification']]},
+{id:'w7',d:'2027-01-18',t:'Power BI: Power Query + modelo',k:'foco',h:'~15 h',g:'Entregável: modelo em estrela montado com os dados do Projeto 2.',x:[
+['Instalar o Power BI Desktop no PC Windows'],
+['Microsoft Learn: módulos de obter e limpar dados (Power Query)','https://learn.microsoft.com/pt-br/credentials/certifications/data-analyst-associate/'],
+['Microsoft Learn: modelagem (fato, dimensões, relações)'],
+['Escolher os dados do Projeto 2 (finanças: estatísticas do PIX do Banco Central, por exemplo)'],
+['Montar o modelo em estrela e desenhar o rascunho das páginas no papel']]},
+{id:'w8',d:'2027-01-25',t:'DAX + Projeto 2',k:'foco',h:'~16 h',g:'Entregável: dashboard publicado com prints, vídeo de 1 min e README.',x:[
+['DAX: medidas, CALCULATE, contexto de filtro e inteligência de tempo','https://dax.guide'],
+['Construir o dashboard (2 a 3 páginas, uma pergunta de negócio por página)'],
+['Gravar vídeo de 1 minuto navegando no dashboard'],
+['Repositório com o .pbix, prints e README em inglês'],
+['Fazer a avaliação prática gratuita do PL-300 para medir a distância da prova']]},
+{id:'w9',d:'2027-02-01',t:'Python para dados',k:'foco',h:'~15 h',g:'Entregável: certificados Kaggle Pandas e Data Visualization.',x:[
+['Kaggle Pandas (merge, groupby, pivot)','https://www.kaggle.com/learn/pandas'],
+['Kaggle Data Visualization','https://www.kaggle.com/learn/data-visualization'],
+['Refazer 2 perguntas do Projeto 1 em pandas, num notebook no mesmo repositório'],
+['Exercício de limpeza: um CSV bagunçado de dados públicos, do bruto ao limpo']]},
+{id:'w10',d:'2027-02-08',t:'Carnaval: semana leve',k:'leve',h:'~4 h',g:'Carnaval na terça 09/02. Só segunda e sexta, se quiser.',x:[
+['Segunda: escolher os dados do Projeto 3 (ML)'],
+['Sexta: atualizar o LinkedIn com os projetos 1 e 2']]},
+{id:'w11',d:'2027-02-15',t:'ML com scikit-learn + Projeto 3',k:'foco',h:'~16 h',g:'Entregável: Projeto 3, um modelo do começo ao fim, bem explicado.',x:[
+['Kaggle Intro to Machine Learning','https://www.kaggle.com/learn/intro-to-machine-learning'],
+['Regressão e classificação, train/test split, métricas (MAE, acurácia, F1)'],
+['Projeto 3: baseline simples, depois um modelo melhor, comparando métricas'],
+['README em inglês com limitações honestas do modelo'],
+['Opcional: uma submissão no Titanic do Kaggle','https://www.kaggle.com/competitions/titanic']]},
+{id:'w12',d:'2027-02-22',t:'IA aplicada + fechamento',k:'foco',h:'~15 h',g:'Entregável: mini-demo com API de LLM, currículo e LinkedIn atualizados.',x:[
+['Quickstart de uma API de LLM e um guia de engenharia de prompt','https://docs.claude.com'],
+['Mini-RAG: perguntas sobre um PDF (ex.: ementas da UFMG), com README'],
+['Atualizar currículo: SQL na prática, Power BI, 3 projetos, certificados'],
+['Fixar os projetos no GitHub e fazer o post de fechamento no LinkedIn'],
+['Refazer o EF SET e comparar com a semana 1'],
+['Mandar 3 candidaturas (estágio ou freela) com o currículo novo']]}
+];
+const ROWS=[
+['Excel',[[1,1,'Excel','c']]],
+['SQL',[[2,2,'Fundamentos',''],[5,6,'Intermediário + window','']]],
+['Power BI',[[7,8,'Power Query, modelo, DAX','']]],
+['Python e ML',[[9,9,'pandas','s'],[11,11,'scikit-learn','s']]],
+['IA aplicada',[[12,12,'APIs + RAG','s']]],
+['Projetos',[[6,6,'P1 SQL','c'],[8,8,'P2 BI','c'],[11,11,'P3 ML','c']]],
+['Inglês',[[1,2,'30 min/dia','c'],[5,9,'30 min por dia útil','c'],[11,12,'EF SET final','c']]],
+['Folga',[[3,4,'Natal e ano-novo','r'],[10,10,'Carnaval','r']]]];
+let S={done:{},cust:{}};
+try{const r=localStorage.getItem('ferias27');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem('ferias27',JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fmt=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+const today=new Date();today.setHours(0,0,0,0);
+const curIdx=W.findIndex(w=>{const a=pd(w.d),b=new Date(a);b.setDate(b.getDate()+7);return today>=a&&today<b});
+const tasks=w=>w.x.map((t,i)=>({id:w.id+'-'+i,t:t[0],u:t[1]})).concat((S.cust[w.id]||[]).map(c=>({id:c.id,t:c.t,c:1})));
+
+function gantt(){
+  let h='<div class="gh"></div>'+W.map((w,i)=>`<div class="gh${i===curIdx?' now':''}">S${i+1}<br>${fmt(pd(w.d))}</div>`).join('');
+  for(const[l,bs]of ROWS){
+    h+=`<div class="gl" style="grid-column:1">${l}</div>`;
+    let pos=1;
+    for(const[a,b,t,c]of bs){
+      if(a>pos)h+=`<div style="grid-column:${pos+1}/${a+1}"></div>`;
+      h+=`<div class="gb ${c}" style="grid-column:${a+1}/${b+2}" title="${esc(t)}">${esc(t)}</div>`;pos=b+1;
+    }
+    if(pos<=12)h+=`<div style="grid-column:${pos+1}/14"></div>`;
+  }
+  document.getElementById('gantt').innerHTML=h;
+}
+function weeks(){
+  document.getElementById('weeks').innerHTML=W.map((w,i)=>{
+    const a=pd(w.d),b=new Date(a);b.setDate(b.getDate()+6);
+    const ts=tasks(w),dn=ts.filter(t=>S.done[t.id]).length;
+    const li=ts.map(t=>`<li class="${S.done[t.id]?'done':''}"><input type="checkbox" id="c-${t.id}" data-id="${t.id}" ${S.done[t.id]?'checked':''}><label for="c-${t.id}">${esc(t.t)}${t.u?` · <a href="${t.u}">abrir</a>`:''}</label>${t.c?`<button class="del" data-del="${t.id}" data-w="${w.id}" aria-label="Apagar tarefa">✕</button>`:''}</li>`).join('');
+    return `<article class="wk ${w.k==='folga'?'folga':''} ${i===curIdx?'cur':''}" id="${w.id}">
+      <div class="wh"><h3>S${i+1} · ${esc(w.t)}</h3><small>${fmt(a)} a ${fmt(b)} · ${w.h}</small></div>
+      <div><span class="tag">${w.k==='foco'?'Semana de foco':w.k==='leve'?'Semana leve':'Folga'}</span></div>
+      <p class="goal">${esc(w.g)}</p>
+      ${ts.length?`<div class="wprog"><i style="width:${Math.round(100*dn/ts.length)}%"></i></div><ul class="tl">${li}</ul>`:''}
+      <form class="add" data-w="${w.id}"><input placeholder="Nova tarefa" aria-label="Nova tarefa para S${i+1}"><button>Adicionar</button></form>
+    </article>`}).join('');
+}
+function kpi(){
+  const all=W.flatMap(tasks),dn=all.filter(t=>S.done[t.id]).length,p=all.length?Math.round(100*dn/all.length):0;
+  document.getElementById('kPct').textContent=p+'%';document.getElementById('kBar').style.width=p+'%';
+  const nb=document.getElementById('nowBox');
+  if(curIdx>=0){const w=W[curIdx],ts=tasks(w),f=ts.filter(t=>!S.done[t.id]);
+    nb.innerHTML=`<p class="mut" style="margin:0">Esta semana · S${curIdx+1}</p><h3>${esc(w.t)}</h3><p style="margin:0">${f.length?'Próxima tarefa: <b>'+esc(f[0].t)+'</b>':esc(w.g)}</p>`;}
+  else if(today<pd(W[0].d))nb.innerHTML=`<p class="mut" style="margin:0">Antes de começar</p><h3>O plano começa na segunda, 07/12</h3><p style="margin:0">Até lá, termine o semestre. Na semana 1, segunda e terça são de descanso.</p>`;
+  else nb.innerHTML=`<p class="mut" style="margin:0">Férias encerradas</p><h3>Hora de levar o currículo novo para as vagas</h3><p style="margin:0">Feito: ${p}% das tarefas.</p>`;
+}
+const all=()=>{gantt();weeks();kpi()};
+all();
+const box=document.getElementById('weeks');
+box.addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)S.done[id]=1;else delete S.done[id];save();weeks();kpi()});
+box.addEventListener('click',e=>{const d=e.target.dataset.del;if(!d)return;const w=e.target.dataset.w;S.cust[w]=(S.cust[w]||[]).filter(c=>c.id!==d);delete S.done[d];save();weeks();kpi()});
+box.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=f.querySelector('input').value.trim();if(!v)return;const w=f.dataset.w;(S.cust[w]=S.cust[w]||[]).push({id:w+'-c'+Date.now(),t:v});save();weeks();kpi();const n=document.querySelector(`form[data-w="${w}"] input`);if(n)n.focus()});
+const msg=document.getElementById('msg');
+document.getElementById('cpy').addEventListener('click',async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{await navigator.clipboard.writeText(code);msg.textContent='Código copiado. Cole no outro aparelho.'}catch(e){document.getElementById('imp').value=code;msg.textContent='Não deu para copiar sozinho: o código está no campo ao lado, copie manualmente.'}});
+document.getElementById('load').addEventListener('click',()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('imp').value.trim()))));if(!o.done)throw 0;S={done:o.done,cust:o.cust||{}};save();all();msg.textContent='Progresso carregado.'}catch(e){msg.textContent='Esse código não parece válido.'}});
+if(curIdx>=0&&!location.hash){/* deixa a semana atual em destaque sem rolar a página */}
+}
+</script>
+</body>
+</html>
